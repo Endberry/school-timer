@@ -653,13 +653,19 @@
   .chat-msg.has-wp::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.5),rgba(0,0,0,.15));}
   .chat-msg.has-wp > .chat-name,.chat-msg.has-wp > .chat-time,.chat-msg.has-wp > .chat-text{position:relative;z-index:2;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.85);}
   .chat-msg.has-wp > .chat-time{color:rgba(255,255,255,.8);}
-  .chat-msg.has-wp.me{box-shadow:0 0 0 2px var(--red);}
+  /* Contour rouge de ses propres messages : dessiné à l'intérieur (et non en box-shadow) pour ne pas dépasser de la liste */
+  .chat-msg.has-wp.me::after{border:2px solid var(--red);}
+
+  /* Icônes (cadenas, lootbox) : PNG utilisés comme masque pour pouvoir les colorer */
+  .ic{display:block;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;}
+  .ic-lock{--m:url(data:image/png;base64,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);}
+  .ic-loot{--m:url(data:image/png;base64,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);}
 
   /* ---------- Menu cosmétiques ---------- */
   .cos-popup{max-width:520px;}
   .cos-desc{font-size:13px;color:var(--ink-soft);font-weight:600;line-height:1.5;}
   .cos-loot{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:14px;background:var(--bg-soft);margin:12px 0;}
-  .cos-loot svg{width:44px;height:44px;flex-shrink:0;}
+  .cos-loot .ic{width:46px;height:46px;flex-shrink:0;background:linear-gradient(135deg,#ffd166,#ef3340);}
   .cos-loot .lt{flex:1;font-size:13px;font-weight:700;line-height:1.5;}
   #cosCount{font-size:12px;font-weight:700;color:var(--ink-soft);margin:6px 0 10px;min-height:1em;}
   #cosGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
@@ -669,7 +675,8 @@
   .cos-tile .nm{position:absolute;left:10px;bottom:7px;z-index:2;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8);}
   .cos-tile.none,.cos-tile.locked{display:flex;align-items:center;justify-content:center;text-align:center;}
   .cos-tile.none::after,.cos-tile.locked::after{display:none;}
-  .cos-tile.locked{cursor:default;border-style:dashed;border-color:var(--ink-soft);color:var(--ink-soft);font-size:20px;}
+  .cos-tile.locked{cursor:default;border-style:dashed;border-color:var(--ink-soft);color:var(--ink-soft);}
+  .cos-tile.locked .ic{width:26px;height:26px;opacity:.7;}
   #cosMsg{font-size:13px;color:var(--ink-soft);margin-top:12px;min-height:1em;}
 
   /* ---------- Lootbox ---------- */
@@ -682,13 +689,9 @@
   .lb-glow{position:absolute;left:50%;top:55%;width:280px;height:280px;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle closest-side,rgba(255,220,100,.9),rgba(255,160,40,.35) 50%,transparent);opacity:calc(var(--p) * .9);scale:calc(.4 + var(--p) * .9);pointer-events:none;}
   .lb-rays{position:absolute;left:50%;top:55%;width:560px;height:560px;translate:-50% -50%;border-radius:50%;background:repeating-conic-gradient(rgba(255,235,150,.55) 0 8deg,transparent 8deg 20deg);-webkit-mask-image:radial-gradient(circle closest-side,#000,transparent);mask-image:radial-gradient(circle closest-side,#000,transparent);opacity:0;pointer-events:none;}
   .loot-box.open .lb-rays{animation:lootRays 1.6s ease-out forwards,wpRot 6s linear infinite;}
-  .lb-body{position:absolute;left:8%;right:8%;bottom:0;height:62%;border-radius:8px 8px 14px 14px;background:linear-gradient(135deg,#ff4d5a,#c4122b);box-shadow:inset 0 -10px 0 rgba(0,0,0,.18),0 8px 24px rgba(0,0,0,.5);transition:opacity .5s .25s,scale .5s .25s;}
-  .lb-body::before,.lb-lid::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:20%;translate:-50% 0;background:linear-gradient(90deg,#e0a800,#ffe27a,#e0a800);}
-  .lb-lid{position:absolute;left:0;right:0;top:12%;height:30%;border-radius:10px;background:linear-gradient(135deg,#ff6b76,#d3182f);box-shadow:inset 0 -6px 0 rgba(0,0,0,.18);transform-origin:50% 100%;transition:transform .8s cubic-bezier(.2,.8,.2,1),opacity .8s;}
-  .lb-lid::after{content:"";position:absolute;left:50%;top:-26px;width:44px;height:30px;translate:-50% 0;background:radial-gradient(ellipse 14px 12px at 12px 16px,#ffd166 92%,transparent),radial-gradient(ellipse 14px 12px at 32px 16px,#ffd166 92%,transparent),radial-gradient(circle at 22px 20px,#e0a800 6px,transparent 7px);}
+  .lb-body{position:absolute;inset:0;background:linear-gradient(135deg,#ffd166,#ff5a64);filter:brightness(calc(1 + var(--p) * .7));transition:opacity .45s .2s,scale .45s .2s;}
   .loot-box.hit{animation:lootShake .38s;}
-  .loot-box.open .lb-lid{transform:translateY(-200px) rotate(-28deg);opacity:0;}
-  .loot-box.open .lb-body{opacity:0;scale:.9;}
+  .loot-box.open .lb-body{opacity:0;scale:1.7;}
   .spark{position:absolute;left:50%;top:55%;width:9px;height:9px;border-radius:50%;pointer-events:none;animation:lootSpark .9s ease-out forwards;}
   .loot-prog{width:200px;height:8px;border-radius:999px;background:rgba(255,255,255,.2);overflow:hidden;}
   #lootFill{height:100%;width:0;background:linear-gradient(90deg,#ffd166,#ff5a64);transition:width .25s;}
@@ -811,7 +814,7 @@
       <h2>Cosmétiques</h2>
       <p class="cos-desc">Ton papier-peint s'affiche derrière tes messages dans le chat. Tu gagnes une lootbox tous les 10 000 points, sans dépenser tes points.</p>
       <div class="cos-loot" id="cosLoot">
-        <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="26" width="48" height="32" rx="4" fill="#ef3340"/><rect x="4" y="18" width="56" height="12" rx="4" fill="#ff5a64"/><rect x="28" y="18" width="8" height="40" fill="#ffd166"/><path d="M32 18C24 6 10 10 16 18Z" fill="#ffd166"/><path d="M32 18C40 6 54 10 48 18Z" fill="#ffd166"/></svg>
+        <span class="ic ic-loot" aria-hidden="true"></span>
         <div class="lt" id="cosLootText"></div>
         <button class="pill" id="cosLootBtn" type="button" hidden>Ouvrir</button>
       </div>
@@ -828,8 +831,7 @@
       <div class="loot-box" id="lootBox" role="button" tabindex="0" aria-label="Ouvrir la lootbox">
         <div class="lb-glow"></div>
         <div class="lb-rays"></div>
-        <div class="lb-body"></div>
-        <div class="lb-lid"></div>
+        <div class="lb-body ic ic-loot"></div>
       </div>
       <div class="loot-prog" id="lootProg"><div id="lootFill"></div></div>
       <div class="loot-reveal" id="lootReveal" hidden>
@@ -1532,7 +1534,9 @@
         } else {
           t.className = 'cos-tile locked';
           t.disabled = true;
-          t.textContent = '🔒';
+          var lk = document.createElement('span');
+          lk.className = 'ic ic-lock';
+          t.appendChild(lk);
           t.setAttribute('aria-label', 'Papier-peint verrouillé');
         }
         g.appendChild(t);
