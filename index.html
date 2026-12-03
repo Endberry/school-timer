@@ -353,6 +353,18 @@
   #lbAllMsg{font-size:13px;color:var(--ink-soft);min-height:1em;}
   #lbAllMore{margin-top:4px;}
 
+  /* ---------- Indicateur « en ligne » (petit cercle vert) ---------- */
+  #lbList li.on .nm::before,#lbAllList li.on .nm::before,#onlineList li .nm::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#22C55E;margin-right:8px;vertical-align:middle;}
+  #onlinePanel{cursor:pointer;transition:box-shadow 0.2s ease;}
+  #onlinePanel:hover,#onlinePanel:focus-visible{box-shadow:0 0 0 2px var(--ink);outline:none;}
+  #onlineHint{font-size:11px;font-weight:700;color:var(--ink-soft);text-align:center;}
+  #onlineList{margin:12px 0;padding:0;list-style:none;}
+  #onlineList li{display:flex;gap:12px;padding:8px 10px;border-radius:8px;font-variant-numeric:tabular-nums;}
+  #onlineList li.me{background:var(--red-soft);}
+  #onlineList .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;}
+  #onlineList .sc{font-weight:800;}
+  #onlineMsg{font-size:13px;color:var(--ink-soft);min-height:1em;}
+
   /* ---------- Chat en direct ---------- */
   /* Bouton de chat : à droite de l'écran, à mi-hauteur */
   .chat-button{right:24px;bottom:auto;top:50%;margin-top:-20px;}
@@ -452,10 +464,11 @@
       <div id="lbMe"></div>
       <div id="lbHint">Voir tout le classement ›</div>
     </section>
-    <section class="lb-panel online-panel" aria-label="Joueurs en ligne">
+    <section class="lb-panel online-panel" id="onlinePanel" aria-label="Joueurs en ligne : voir la liste" role="button" tabindex="0" title="Voir les joueurs en ligne">
       <div class="score-label">EN LIGNE</div>
       <div id="onlineCount">–</div>
       <div id="onlineSub">joueur actif</div>
+      <div id="onlineHint">Voir la liste ›</div>
     </section>
   </div>
 
@@ -486,6 +499,15 @@
       <ol id="lbAllList"></ol>
       <div id="lbAllMsg"></div>
       <button class="pill" id="lbAllMore" type="button" hidden>Voir plus</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="onlineOverlay">
+    <div class="info-popup">
+      <button class="info-popup-close" id="onlineClose" aria-label="Fermer" type="button">&times;</button>
+      <h2>Joueurs en ligne</h2>
+      <ol id="onlineList"></ol>
+      <div id="onlineMsg"></div>
     </div>
   </div>
 
@@ -763,7 +785,12 @@
   // « Actif » = score envoyé dans les 3 dernières minutes (la synchro écrit updatedAt toutes les minutes
   // tant que la page est visible) : aucune écriture supplémentaire, 1 seule lecture par comptage.
   var ACTIVE_MS = 180000;
+  // Un joueur est « en ligne » si son dernier envoi de score date de moins de 3 minutes
+  function isOnline(x){
+    return !!(x && x.updatedAt && x.updatedAt.toMillis && Date.now() - x.updatedAt.toMillis() < ACTIVE_MS);
+  }
   async function loadOnline(){
+    if ($('onlineOverlay').classList.contains('open')) loadOnlineList();
     try {
       var c = await getCountFromServer(query(col, where('updatedAt', '>', new Date(Date.now() - ACTIVE_MS))));
       var n = c.data().count;
@@ -782,7 +809,8 @@
       snap.forEach(function(d){
         i++;
         var x = d.data(), li = document.createElement('li');
-        if (user && d.id === user.uid){ li.className = 'me'; inTop = true; }
+        if (isOnline(x)) li.classList.add('on');
+        if (user && d.id === user.uid){ li.classList.add('me'); inTop = true; }
         [['rk', i], ['nm', x.name], ['sc', x.score.toLocaleString('fr-FR')]].forEach(function(c){
           var sp = document.createElement('span'); sp.className = c[0]; sp.textContent = c[1]; li.appendChild(sp);
         });
@@ -1006,7 +1034,8 @@
       snap.forEach(function(d){
         lbAllRank++;
         var x = d.data(), li = document.createElement('li');
-        if (user && d.id === user.uid) li.className = 'me';
+        if (isOnline(x)) li.classList.add('on');
+        if (user && d.id === user.uid) li.classList.add('me');
         [['rk', lbAllRank], ['nm', x.name], ['sc', x.score.toLocaleString('fr-FR')]].forEach(function(c){
           var sp = document.createElement('span'); sp.className = c[0]; sp.textContent = c[1]; li.appendChild(sp);
         });
@@ -1045,6 +1074,47 @@
   $('lbAllClose').addEventListener('click', closeLbAll);
   $('lbAllOverlay').addEventListener('click', function(e){ if (e.target === $('lbAllOverlay')) closeLbAll(); });
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeLbAll(); });
+
+  // ---------- Liste des joueurs en ligne (clic sur l'indicateur « EN LIGNE ») ----------
+  // Même critère que le compteur : score envoyé dans les 3 dernières minutes. 1 seule requête (100 joueurs max).
+  var ONLINE_MAX = 100, onlineRun = 0;
+  async function loadOnlineList(){
+    var run = ++onlineRun, ul = $('onlineList'), msg = $('onlineMsg');
+    try {
+      var snap = await getDocs(query(col, where('updatedAt', '>', new Date(Date.now() - ACTIVE_MS)), orderBy('updatedAt', 'desc'), limit(ONLINE_MAX)));
+      if (run !== onlineRun) return;
+      var rows = snap.docs.map(function(d){ return { id: d.id, x: d.data() }; });
+      rows.sort(function(a, b){ return b.x.score - a.x.score; });
+      ul.replaceChildren();
+      rows.forEach(function(r){
+        var li = document.createElement('li');
+        if (user && r.id === user.uid) li.className = 'me';
+        [['nm', r.x.name], ['sc', r.x.score.toLocaleString('fr-FR')]].forEach(function(c){
+          var sp = document.createElement('span'); sp.className = c[0]; sp.textContent = c[1]; li.appendChild(sp);
+        });
+        ul.appendChild(li);
+      });
+      msg.textContent = !rows.length ? 'Personne en ligne pour le moment.'
+        : (rows.length >= ONLINE_MAX ? 'Seuls les ' + ONLINE_MAX + ' premiers joueurs en ligne sont affichés.' : '');
+    } catch(e) {
+      if (run === onlineRun) msg.textContent = 'Liste indisponible.';
+    }
+  }
+  function openOnline(){
+    $('onlineList').replaceChildren();
+    $('onlineMsg').textContent = 'Chargement…';
+    $('onlineOverlay').classList.add('open');
+    loadOnlineList();
+  }
+  function closeOnline(){ onlineRun++; $('onlineOverlay').classList.remove('open'); }
+
+  $('onlinePanel').addEventListener('click', openOnline);
+  $('onlinePanel').addEventListener('keydown', function(e){
+    if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openOnline(); }
+  });
+  $('onlineClose').addEventListener('click', closeOnline);
+  $('onlineOverlay').addEventListener('click', function(e){ if (e.target === $('onlineOverlay')) closeOnline(); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeOnline(); });
 
   // ---------- Chat en direct ----------
   // Messages numérotés (seq) par le compteur chatState/main : seuls les messages hors des 50 derniers
