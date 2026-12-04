@@ -650,11 +650,11 @@
   /* ---------- Papier-peint dans le chat ---------- */
   .chat-msg{position:relative;overflow:hidden;flex-shrink:0;}
   .chat-msg.has-wp{background:#111;color:#fff;}
-  .chat-msg.has-wp::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.5),rgba(0,0,0,.15));}
-  .chat-msg.has-wp > .chat-name,.chat-msg.has-wp > .chat-time,.chat-msg.has-wp > .chat-text{position:relative;z-index:2;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.85);}
-  .chat-msg.has-wp > .chat-time{color:rgba(255,255,255,.8);}
-  /* Contour rouge de ses propres messages : dessiné à l'intérieur (et non en box-shadow) pour ne pas dépasser de la liste */
-  .chat-msg.has-wp.me::after{border:2px solid var(--red);}
+  /* Lisibilité : voile sombre uniforme sur le papier-peint + fond sombre sous le texte (identique en mode clair et sombre) */
+  .chat-msg.has-wp::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:rgba(0,0,0,.6);}
+  .chat-msg.has-wp > .chat-name,.chat-msg.has-wp > .chat-time,.chat-msg.has-wp > .chat-text{position:relative;z-index:2;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.9);}
+  .chat-msg.has-wp > .chat-time{color:rgba(255,255,255,.9);}
+  .chat-msg.has-wp > .chat-text{display:inline-block;max-width:100%;padding:1px 9px;margin-top:2px;border-radius:8px;background:rgba(0,0,0,.5);}
 
   /* Icônes (cadenas, lootbox) : PNG utilisés comme masque pour pouvoir les colorer */
   .ic{display:block;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;}
