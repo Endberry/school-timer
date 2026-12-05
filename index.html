@@ -291,9 +291,13 @@
   .lb-panel #lbList{margin:0;}
   .lb-panel #lbList li{padding:8px 12px;gap:12px;font-size:17px;}
   .lb-panel #lbList .rk{width:24px;}
-  .lb-panel.online-panel{width:auto;min-width:130px;align-items:center;text-align:center;}
-  #onlineCount{font-size:44px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;color:var(--ink);}
-  #onlineSub{font-size:12px;font-weight:700;color:var(--ink-soft);}
+  /* Nombre de joueurs en ligne : bouton dans le panneau du classement (ouvre la liste des joueurs en ligne) */
+  /* Pied de la case : « Voir tout le classement » à gauche, nombre de joueurs en ligne à droite */
+  #lbFoot{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;}
+  #onlineBtn{margin-left:auto;display:flex;align-items:center;gap:7px;font:700 13px 'Manrope',sans-serif;padding:5px 12px;border-radius:999px;border:2px solid var(--bg);background:var(--bg);color:var(--ink);cursor:pointer;white-space:nowrap;}
+  #onlineBtn:hover,#onlineBtn:focus-visible{border-color:var(--ink);outline:none;}
+  .on-dot{width:9px;height:9px;border-radius:50%;background:#22C55E;flex-shrink:0;}
+  #onlineCount{font-variant-numeric:tabular-nums;font-weight:800;}
   .lb-panel #lbList li.me{background:var(--red-soft);}
   @media (max-width:720px){
     body{padding-bottom:84px;} /* le bas de page s'arrête au-dessus de la rangée de boutons */
@@ -302,10 +306,8 @@
   @media (min-width:721px) and (max-height:860px){
     .lb-panel{padding:12px 16px 10px;gap:6px;}
     .lb-panel #lbList li{padding:4px 12px;font-size:15px;}
-    #onlineCount{font-size:36px;}
   }
   @media (max-width:520px){
-    #onlineCount{font-size:32px;}
     .lb-panel{min-width:190px;padding:12px;}
     .lb-panel #lbList li{font-size:14px;padding:6px 8px;gap:8px;}
   }
@@ -344,7 +346,7 @@
   /* ---------- Classement complet ---------- */
   #lbPanel{cursor:pointer;transition:box-shadow 0.2s ease;}
   #lbPanel:hover,#lbPanel:focus-visible{box-shadow:0 0 0 2px var(--ink);outline:none;}
-  #lbHint{font-size:11px;font-weight:700;color:var(--ink-soft);text-align:center;}
+  #lbHint{font-size:11px;font-weight:700;color:var(--ink-soft);text-align:left;}
   #lbAllMe{font-size:13px;font-weight:700;color:var(--ink-soft);min-height:1em;}
   #lbAllList{margin:12px 0;padding:0;list-style:none;}
   #lbAllList li{display:flex;gap:12px;padding:8px 10px;border-radius:8px;font-variant-numeric:tabular-nums;}
@@ -357,9 +359,6 @@
 
   /* ---------- Indicateur « en ligne » (petit cercle vert) ---------- */
   #lbList li.on .nm::before,#lbAllList li.on .nm::before,#onlineList li .nm::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#22C55E;margin-right:8px;vertical-align:middle;}
-  #onlinePanel{cursor:pointer;transition:box-shadow 0.2s ease;}
-  #onlinePanel:hover,#onlinePanel:focus-visible{box-shadow:0 0 0 2px var(--ink);outline:none;}
-  #onlineHint{font-size:11px;font-weight:700;color:var(--ink-soft);text-align:center;}
   #onlineList{margin:12px 0;padding:0;list-style:none;}
   #onlineList li{display:flex;gap:12px;padding:8px 10px;border-radius:8px;font-variant-numeric:tabular-nums;}
   #onlineList li.me{background:var(--red-soft);}
@@ -376,15 +375,18 @@
   @keyframes chatDotPulse{0%{box-shadow:0 0 0 0 rgba(239,51,64,0.6);}100%{box-shadow:0 0 0 10px rgba(239,51,64,0);}}
   @media (prefers-reduced-motion: reduce){ .chat-button.has-new .chat-dot,.cos-button.has-new .chat-dot{animation:none;} }
   /* Le panneau s'ouvre à gauche du bouton, au-dessus de la rangée de boutons du bas */
-  .chat-panel{position:fixed;right:76px;top:70px;bottom:80px;width:min(360px,calc(100vw - 100px));z-index:150;display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:18px;background:var(--bg-soft);box-shadow:0 8px 32px rgba(0,0,0,0.25);}
+  .chat-panel{position:fixed;right:76px;top:24px;bottom:80px;width:min(560px,calc(100vw - 100px));z-index:150;display:flex;flex-direction:column;gap:10px;padding:20px;border-radius:18px;background:var(--bg-soft);box-shadow:0 8px 32px rgba(0,0,0,0.25);}
   .chat-panel[hidden],#chatForm[hidden]{display:none;}
   .chat-head{position:relative;text-align:center;}
   .chat-head .info-popup-close{top:-6px;right:-6px;}
-  #chatList{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.45;}
-  .chat-msg{padding:6px 10px;border-radius:10px;background:var(--bg);overflow-wrap:anywhere;}
-  .chat-msg.me{background:var(--red-soft);}
-  .chat-name{font-weight:800;font-size:12px;margin-right:6px;}
-  .chat-time{font-size:11px;color:var(--ink-soft);}
+  #chatList{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:12px;font-size:17px;line-height:1.45;}
+  /* Un message = en-tête (pseudo + heure) AU-DESSUS + bulle contenant seulement le texte */
+  .chat-msg{flex-shrink:0;overflow-wrap:anywhere;}
+  .chat-msghead{display:flex;justify-content:center;align-items:baseline;gap:8px;padding:0 6px 4px;}
+  .chat-bubble{position:relative;overflow:hidden;padding:10px 14px;border-radius:14px;background:var(--bg);}
+  .chat-msg.me .chat-bubble{background:var(--red-soft);}
+  .chat-name{font-weight:800;font-size:14px;}
+  .chat-time{font-size:12px;color:var(--ink-soft);}
   .chat-text{font-weight:600;}
   .chat-empty{margin:auto;text-align:center;font-size:13px;font-weight:700;color:var(--ink-soft);}
   #chatForm{display:flex;gap:8px;}
@@ -648,13 +650,27 @@
   }
 
   /* ---------- Papier-peint dans le chat ---------- */
-  .chat-msg{position:relative;overflow:hidden;flex-shrink:0;}
-  .chat-msg.has-wp{background:#111;color:#fff;}
-  /* Lisibilité : voile sombre uniforme sur le papier-peint + fond sombre sous le texte (identique en mode clair et sombre) */
-  .chat-msg.has-wp::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:rgba(0,0,0,.6);}
-  .chat-msg.has-wp > .chat-name,.chat-msg.has-wp > .chat-time,.chat-msg.has-wp > .chat-text{position:relative;z-index:2;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.9);}
-  .chat-msg.has-wp > .chat-time{color:rgba(255,255,255,.9);}
-  .chat-msg.has-wp > .chat-text{display:inline-block;max-width:100%;padding:1px 9px;margin-top:2px;border-radius:8px;background:rgba(0,0,0,.5);}
+  /* La bulle est plus haute et son papier-peint est à peine assombri : on le voit bien. Le texte reste lisible grâce à
+     une petite plaque sombre qui épouse le texte (identique en mode clair et sombre). */
+  .chat-bubble.has-wp{background:#111;color:#fff;padding:22px 14px;}
+  .chat-bubble.has-wp::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:rgba(0,0,0,.12);}
+  .chat-bubble.has-wp > .chat-text{position:relative;z-index:2;display:inline-block;max-width:100%;padding:3px 11px;border-radius:9px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.9);background:rgba(0,0,0,.72);}
+
+  /* ---------- Animation de fin du compte à rebours (feux d'artifice) ---------- */
+  #endOverlay{position:fixed;inset:0;z-index:500;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;background:radial-gradient(circle at 50% 65%,rgba(28,14,64,.92),rgba(0,0,10,.97));animation:endIn .6s ease-out;cursor:crosshair;}
+  #endOverlay canvas{position:absolute;left:0;top:0;pointer-events:none;}
+  .end-box{position:relative;z-index:2;padding:0 20px;pointer-events:none;}
+  .end-box h2{font-size:clamp(34px,7vw,78px);font-weight:800;margin:0 0 12px;letter-spacing:.02em;text-shadow:0 0 26px rgba(255,200,120,.85),0 2px 6px rgba(0,0,0,.6);animation:endPop 1.3s cubic-bezier(.2,1.4,.4,1) both;}
+  .end-box p{font-size:clamp(15px,2.4vw,22px);font-weight:700;margin:0;opacity:.92;text-shadow:0 2px 6px rgba(0,0,0,.7);animation:endIn 1.4s .5s both;}
+  .end-demo{display:inline-block;margin-bottom:16px;padding:5px 14px;border-radius:999px;border:2px solid rgba(255,255,255,.6);font-size:12px;font-weight:800;letter-spacing:.14em;}
+  .end-hint{position:absolute;z-index:2;left:0;right:0;bottom:18px;font-size:12px;font-weight:700;opacity:.6;pointer-events:none;}
+  .end-close{position:absolute;z-index:3;top:16px;right:16px;font:800 14px 'Manrope',sans-serif;color:#fff;background:rgba(255,255,255,.12);border:2px solid #fff;border-radius:999px;padding:8px 18px;cursor:pointer;}
+  .end-close:hover,.end-close:focus-visible{background:#fff;color:#000;outline:none;}
+  @keyframes endIn{from{opacity:0;}to{opacity:1;}}
+  @keyframes endPop{from{opacity:0;scale:.5;}to{opacity:1;scale:1;}}
+  @media (prefers-reduced-motion: reduce){ #endOverlay,.end-box h2,.end-box p{animation:none !important;} }
+  .adm-sep{border-top:2px solid var(--bg-soft);margin:20px 0 0;}
+  .adm-note{font-size:12px;color:var(--ink-soft);margin-top:8px;line-height:1.5;}
 
   /* Icônes (cadenas, lootbox) : PNG utilisés comme masque pour pouvoir les colorer */
   .ic{display:block;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;}
@@ -766,13 +782,10 @@
       <div class="score-label">CLASSEMENT</div>
       <ol id="lbList"></ol>
       <div id="lbMe"></div>
-      <div id="lbHint">Voir tout le classement ›</div>
-    </section>
-    <section class="lb-panel online-panel" id="onlinePanel" aria-label="Joueurs en ligne : voir la liste" role="button" tabindex="0" title="Voir les joueurs en ligne">
-      <div class="score-label">EN LIGNE</div>
-      <div id="onlineCount">–</div>
-      <div id="onlineSub">joueur actif</div>
-      <div id="onlineHint">Voir la liste ›</div>
+      <div id="lbFoot">
+        <div id="lbHint">Voir tout le classement ›</div>
+        <button id="onlineBtn" type="button" aria-label="Voir les joueurs en ligne" title="Voir les joueurs en ligne"><span class="on-dot" aria-hidden="true"></span><span id="onlineCount">–</span><span aria-hidden="true">›</span></button>
+      </div>
     </section>
   </div>
 
@@ -882,6 +895,10 @@
         <textarea class="adm-field" id="admText" rows="5" maxlength="500" placeholder="Ton message (500 caractères max)"></textarea>
         <button class="pill" id="admSend" type="submit">Envoyer l'annonce</button>
       </form>
+      <div class="adm-sep"></div>
+      <label class="adm-label">Animation de fin du compte à rebours</label>
+      <button class="pill" id="admDemoEnd" type="button">Voir l'animation de fin (démo)</button>
+      <div class="adm-note">Démonstration lancée uniquement depuis ce panel : les autres utilisateurs ne la voient qu'à la vraie fin du compte à rebours.</div>
       <div id="admMsg"></div>
     </div>
   </div>
@@ -915,12 +932,184 @@
   </div>
 
 <script>
+  // ---------- Animation de fin : feux d'artifice, particules et confettis (canvas) ----------
+  // TMEnd.play(false) : vraie fin du compte à rebours (une seule fois par navigateur, voir updateTimer).
+  // TMEnd.play(true)  : démonstration, lancée uniquement depuis le panel admin.
+  window.TMEnd = (function(){
+    var overlay = null, cv, ctx, cv2, ctx2, raf = 0, W = 0, H = 0, last = 0, nextShot = 0, nextSalvo = 0, timer = 0;
+    var parts = [], rockets = [], conf = [], embers = [], sched = [];
+    var AUTO_MS = 45000, MAX_PARTS = 1500;
+    var reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    var PAL = [[255,90,100],[255,209,102],[110,220,255],[180,140,255],[120,255,170],[255,140,220],[255,255,255]];
+    var CONF = ['#ff5a64','#ffd166','#6ee0ff','#b48cff','#78ffaa','#ff8cdc','#ffffff'];
+    function rnd(a, b){ return a + Math.random() * (b - a); }
+    function pick(a){ return a[(Math.random() * a.length) | 0]; }
+
+    function size(){
+      var dpr = Math.min(2, window.devicePixelRatio || 1);
+      W = window.innerWidth; H = window.innerHeight;
+      [cv, cv2].forEach(function(c){
+        c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
+        c.style.width = W + 'px'; c.style.height = H + 'px';
+        c.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+      });
+    }
+
+    function addPart(x, y, vx, vy, c, life, s, g, f){
+      if (parts.length >= MAX_PARTS) return;
+      parts.push({ x: x, y: y, px: x, py: y, vx: vx, vy: vy, c: c, life: life, max: life, s: s, g: g, f: f });
+    }
+
+    // Explosions de différentes formes
+    function burst(x, y, kind){
+      var c = pick(PAL), c2 = pick(PAL), n = reduce ? 40 : 90, i, a, sp;
+      if (kind === 'ring'){
+        for (i = 0; i < n; i++){ a = i / n * Math.PI * 2; addPart(x, y, Math.cos(a) * 4.2, Math.sin(a) * 4.2, c, rnd(55, 75), 2, .05, .965); }
+      } else if (kind === 'double'){
+        for (i = 0; i < n; i++){
+          a = i / n * Math.PI * 2;
+          addPart(x, y, Math.cos(a) * 5.2, Math.sin(a) * 5.2, c, rnd(55, 70), 2, .05, .965);
+          if (i % 2) addPart(x, y, Math.cos(a) * 2.6, Math.sin(a) * 2.6, c2, rnd(50, 65), 1.8, .05, .965);
+        }
+      } else if (kind === 'willow'){
+        for (i = 0; i < n; i++){ a = Math.random() * Math.PI * 2; sp = rnd(1, 4.6); addPart(x, y, Math.cos(a) * sp, Math.sin(a) * sp, [255,200,110], rnd(90, 140), 1.6, .09, .97); }
+      } else if (kind === 'heart'){
+        for (i = 0; i < n; i++){
+          var t = i / n * Math.PI * 2;
+          var hx = 16 * Math.pow(Math.sin(t), 3), hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+          addPart(x, y, hx * .27, hy * .27, [255,90,140], rnd(60, 75), 2.2, .03, .965);
+        }
+      } else {
+        for (i = 0; i < n * 1.2; i++){
+          a = Math.random() * Math.PI * 2; sp = Math.random() * Math.random() * 6.5 + .5;
+          addPart(x, y, Math.cos(a) * sp, Math.sin(a) * sp, Math.random() < .25 ? c2 : c, rnd(50, 80), rnd(1.4, 2.6), .05, .96);
+        }
+      }
+    }
+    function randomKind(){
+      var r = Math.random();
+      return r < .45 ? 'sphere' : r < .65 ? 'ring' : r < .75 ? 'double' : r < .9 ? 'willow' : 'heart';
+    }
+    function launch(x){
+      rockets.push({ x: x || rnd(W * .1, W * .9), y: H + 10, vx: rnd(-.5, .5), vy: -rnd(.011, .016) * H, ty: rnd(H * .12, H * .5), kind: randomKind() });
+    }
+    function spawnConfetti(top){
+      conf.push({ x: rnd(0, W), y: top ? rnd(-H * .3, H) : rnd(-30, -6), vx: rnd(-.6, .6), vy: rnd(1.2, 3), r: rnd(0, 6.28), vr: rnd(-.15, .15),
+                  w: rnd(5, 10), h: rnd(3, 6), c: pick(CONF), sw: rnd(0, 6.28) });
+    }
+
+    function frame(ts){
+      raf = requestAnimationFrame(frame);
+      if (!last) last = ts;
+      var f = Math.min(3, (ts - last) / 16.667); last = ts;
+      var i, p;
+
+      for (i = sched.length - 1; i >= 0; i--) if (ts >= sched[i].at){ sched.splice(i, 1)[0].fn(); }
+      if (ts >= nextShot){ launch(); nextShot = ts + (reduce ? rnd(1300, 2400) : rnd(380, 900)); }
+      if (ts >= nextSalvo){ for (i = 0; i < (reduce ? 2 : 6); i++) sched.push({ at: ts + i * 170, fn: launch }); nextSalvo = ts + 9000; }
+
+      // --- Feux d'artifice (laissent une traînée) ---
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.fillStyle = 'rgba(0,0,0,.2)';
+      ctx.fillRect(0, 0, W, H);
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.lineCap = 'round';
+
+      for (i = rockets.length - 1; i >= 0; i--){
+        var r = rockets[i];
+        r.x += r.vx * f; r.y += r.vy * f;
+        addPart(r.x, r.y, rnd(-.3, .3), rnd(.2, .8), [255,190,110], 16, 1.3, 0, .98);
+        if (r.y <= r.ty){ burst(r.x, r.y, r.kind); rockets.splice(i, 1); }
+      }
+      for (i = parts.length - 1; i >= 0; i--){
+        p = parts[i];
+        p.px = p.x; p.py = p.y;
+        p.vx *= p.f; p.vy = p.vy * p.f + p.g * f;
+        p.x += p.vx * f; p.y += p.vy * f;
+        p.life -= f;
+        if (p.life <= 0){ parts[i] = parts[parts.length - 1]; parts.pop(); continue; }
+        var a = p.life / p.max;
+        if (a < .3 && Math.random() < .3) a *= .4; // scintillement
+        ctx.strokeStyle = 'rgba(' + p.c[0] + ',' + p.c[1] + ',' + p.c[2] + ',' + a.toFixed(2) + ')';
+        ctx.lineWidth = p.s;
+        ctx.beginPath(); ctx.moveTo(p.px, p.py); ctx.lineTo(p.x + .01, p.y + .01); ctx.stroke();
+      }
+
+      // --- Confettis et braises (redessinés à neuf à chaque image) ---
+      ctx2.clearRect(0, 0, W, H);
+      if (conf.length < (reduce ? 60 : 220) && Math.random() < .7 * f) spawnConfetti(false);
+      for (i = conf.length - 1; i >= 0; i--){
+        p = conf[i];
+        p.sw += .04 * f; p.x += (p.vx + Math.sin(p.sw) * .8) * f; p.y += p.vy * f; p.r += p.vr * f;
+        if (p.y > H + 20){ conf.splice(i, 1); continue; }
+        ctx2.save(); ctx2.translate(p.x, p.y); ctx2.rotate(p.r);
+        ctx2.globalAlpha = .55 + .45 * Math.abs(Math.cos(p.sw)); ctx2.fillStyle = p.c;
+        ctx2.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx2.restore();
+      }
+      ctx2.globalAlpha = 1;
+      ctx2.globalCompositeOperation = 'lighter';
+      for (i = 0; i < embers.length; i++){
+        p = embers[i];
+        p.y -= p.v * f; p.x += Math.sin((p.t += .02 * f)) * .4 * f;
+        if (p.y < -10){ p.y = H + 10; p.x = rnd(0, W); }
+        ctx2.fillStyle = 'rgba(255,200,120,' + (.25 + .35 * Math.abs(Math.sin(p.t * 2))).toFixed(2) + ')';
+        ctx2.beginPath(); ctx2.arc(p.x, p.y, p.s, 0, 6.2832); ctx2.fill();
+      }
+      ctx2.globalCompositeOperation = 'source-over';
+    }
+
+    function onKey(e){ if (e.key === 'Escape') close(); }
+    function close(){
+      if (!overlay) return;
+      cancelAnimationFrame(raf); clearTimeout(timer);
+      window.removeEventListener('resize', size);
+      document.removeEventListener('keydown', onKey);
+      overlay.remove(); overlay = null;
+      parts = []; rockets = []; conf = []; embers = []; sched = [];
+    }
+
+    function play(demo){
+      if (overlay) return;
+      overlay = document.createElement('div');
+      overlay.id = 'endOverlay';
+      overlay.setAttribute('role', 'dialog'); overlay.setAttribute('aria-modal', 'true'); overlay.setAttribute('aria-label', 'Fin du compte à rebours');
+      cv = document.createElement('canvas'); cv2 = document.createElement('canvas');
+      ctx = cv.getContext('2d'); ctx2 = cv2.getContext('2d');
+      var box = document.createElement('div'); box.className = 'end-box';
+      if (demo){ var tag = document.createElement('div'); tag.className = 'end-demo'; tag.textContent = 'DÉMO · VISIBLE SEULEMENT PAR L’ADMIN'; box.appendChild(tag); }
+      var h2 = document.createElement('h2'); h2.textContent = 'C’est terminé !';
+      var sub = document.createElement('p'); sub.textContent = 'Le compte à rebours est arrivé à 0. Bonnes vacances !';
+      box.appendChild(h2); box.appendChild(sub);
+      var hint = document.createElement('div'); hint.className = 'end-hint'; hint.textContent = 'Clique n’importe où pour lancer un feu d’artifice';
+      var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'end-close'; btn.textContent = 'Fermer';
+      btn.addEventListener('click', close);
+      overlay.addEventListener('pointerdown', function(e){
+        if (e.target === btn) return;
+        burst(e.clientX, e.clientY, randomKind());
+      });
+      overlay.appendChild(cv); overlay.appendChild(cv2); overlay.appendChild(box); overlay.appendChild(hint); overlay.appendChild(btn);
+      document.body.appendChild(overlay);
+      size();
+      window.addEventListener('resize', size);
+      document.addEventListener('keydown', onKey);
+      var i;
+      embers = []; for (i = 0; i < (reduce ? 20 : 60); i++) embers.push({ x: rnd(0, W), y: rnd(0, H), v: rnd(.2, .7), s: rnd(1, 2.4), t: rnd(0, 6.28) });
+      for (i = 0; i < (reduce ? 30 : 140); i++) spawnConfetti(true);
+      last = 0; nextShot = 0; nextSalvo = 0;
+      raf = requestAnimationFrame(frame);
+      timer = setTimeout(close, AUTO_MS);
+      btn.focus();
+    }
+    return { play: play, close: close };
+  })();
+
   // ---------- Compte à rebours (secondes restantes) ----------
   var target = new Date(2027, 5, 23, 16, 0, 0).getTime(); // 23 juin 2027, 16h00
   var start = new Date(2026, 7, 26, 0, 0, 0).getTime();   // 26 août 2026
   var timerEl = document.getElementById('timer');
   var fillEl = document.getElementById('progressFill');
   var pctEl = document.getElementById('progressPct');
+  var endShown = false;
 
   function updateTimer(){
     var now = Date.now();
@@ -929,6 +1118,13 @@
     if (diff <= 0){
       timerEl.textContent = "0";
       timerEl.classList.add('expired');
+      // Animation de fin : une seule fois par navigateur (mémorisé dans localStorage)
+      if (!endShown){
+        endShown = true;
+        var seen = false;
+        try { seen = !!localStorage.getItem('tm_end_seen'); localStorage.setItem('tm_end_seen', '1'); } catch(e) {}
+        if (!seen) window.TMEnd.play(false);
+      }
     } else {
       timerEl.textContent = diff.toLocaleString('fr-FR');
     }
@@ -1138,8 +1334,7 @@
     try {
       var c = await getCountFromServer(query(col, where('updatedAt', '>', new Date(Date.now() - ACTIVE_MS))));
       var n = c.data().count;
-      $('onlineCount').textContent = n;
-      $('onlineSub').textContent = n > 1 ? 'joueurs actifs' : 'joueur actif';
+      $('onlineCount').textContent = n + ' en ligne';
     } catch(e) {}
   }
 
@@ -1259,6 +1454,11 @@
     $('adminOverlay').classList.add('open');
   });
   $('adminClose').addEventListener('click', closeAdmin);
+  $('admDemoEnd').addEventListener('click', function(){
+    if (!isAdmin()) return;
+    closeAdmin();
+    window.TMEnd.play(true);
+  });
   $('adminOverlay').addEventListener('click', function(e){ if (e.target === $('adminOverlay')) closeAdmin(); });
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeAdmin(); });
   $('admTarget').addEventListener('change', function(){ $('admUidRow').hidden = $('admTarget').value !== 'one'; });
@@ -1453,10 +1653,9 @@
   }
   function closeOnline(){ onlineRun++; $('onlineOverlay').classList.remove('open'); }
 
-  $('onlinePanel').addEventListener('click', openOnline);
-  $('onlinePanel').addEventListener('keydown', function(e){
-    if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openOnline(); }
-  });
+  // Le bouton est dans le panneau du classement (qui s'ouvre aussi au clic) : on arrête la propagation
+  $('onlineBtn').addEventListener('click', function(e){ e.stopPropagation(); openOnline(); });
+  $('onlineBtn').addEventListener('keydown', function(e){ e.stopPropagation(); });
   $('onlineClose').addEventListener('click', closeOnline);
   $('onlineOverlay').addEventListener('click', function(e){ if (e.target === $('onlineOverlay')) closeOnline(); });
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeOnline(); });
@@ -1753,15 +1952,19 @@
     }
     snap.docs.slice().reverse().forEach(function(d){
       var x = d.data({ serverTimestamps: 'estimate' });
-      var row = document.createElement('div'), nm = document.createElement('span'),
-          tm = document.createElement('span'), tx = document.createElement('div');
+      var row = document.createElement('div'), head = document.createElement('div'), bub = document.createElement('div'),
+          nm = document.createElement('span'), tm = document.createElement('span'), tx = document.createElement('div');
       row.className = 'chat-msg' + (x.uid === user.uid ? ' me' : '');
-      if (Number.isInteger(x.wp) && x.wp >= 1 && x.wp <= COS_N){ row.classList.add('has-wp'); row.appendChild(wpEl(x.wp)); }
+      head.className = 'chat-msghead';
+      bub.className = 'chat-bubble';
+      if (Number.isInteger(x.wp) && x.wp >= 1 && x.wp <= COS_N){ bub.classList.add('has-wp'); bub.appendChild(wpEl(x.wp)); }
       nm.className = 'chat-name'; nm.textContent = x.name;
       tm.className = 'chat-time';
       if (x.createdAt && x.createdAt.toDate) tm.textContent = x.createdAt.toDate().toLocaleTimeString('fr-CA', { hour: '2-digit', minute: '2-digit' });
       tx.className = 'chat-text'; tx.textContent = x.text;
-      row.appendChild(nm); row.appendChild(tm); row.appendChild(tx);
+      head.appendChild(nm); head.appendChild(tm);
+      bub.appendChild(tx);
+      row.appendChild(head); row.appendChild(bub);
       list.appendChild(row);
     });
     if (near) list.scrollTop = list.scrollHeight;
