@@ -267,6 +267,21 @@
   .auth-bar{position:absolute;top:20px;left:20px;display:flex;align-items:center;gap:10px;flex-wrap:nowrap;max-width:calc(100% - 90px);font-size:13px;font-weight:700;color:var(--ink-soft);z-index:20;}
   .auth-bar .pill{flex-shrink:0;}
   #userName{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+  /* Événement quotidien : badge dans le coin supérieur gauche, sous la barre de connexion */
+  .ev-badge{position:fixed;top:68px;left:20px;z-index:20;display:flex;align-items:center;gap:10px;max-width:min(300px,calc(100vw - 100px));padding:9px 14px 9px 12px;border-radius:14px;background:var(--bg-soft);border:2px solid transparent;color:var(--ink);font:700 12px/1.35 'Manrope',sans-serif;text-align:left;cursor:pointer;}
+  .ev-badge:hover{border-color:var(--ink-soft);}
+  .ev-dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--ink-soft);}
+  .ev-badge.soon .ev-dot{background:#f5a524;}
+  .ev-badge.live{border-color:var(--red);background:var(--red-soft);}
+  .ev-badge.live .ev-dot{background:var(--red);animation:evPulse 1.4s ease-out infinite;}
+  .ev-t{display:block;font-weight:800;font-size:11px;letter-spacing:.08em;text-transform:uppercase;}
+  .ev-s{display:block;font-weight:700;color:var(--ink-soft);font-variant-numeric:tabular-nums;}
+  .ev-badge.live .ev-s{color:var(--ink);}
+  @keyframes evPulse{0%{box-shadow:0 0 0 0 rgba(239,51,64,.6);}100%{box-shadow:0 0 0 10px rgba(239,51,64,0);}}
+  .ev-toast{position:fixed;top:128px;left:20px;z-index:21;display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:var(--ink);color:var(--bg);font:800 13px 'Manrope',sans-serif;opacity:0;translate:-12px 0;pointer-events:none;transition:opacity .3s,translate .3s;}
+  .ev-toast.show{opacity:1;translate:0 0;}
+  .ev-toast .ic{width:18px;height:18px;flex:none;}
   .pill{font:700 12px 'Manrope',sans-serif;padding:8px 14px;border-radius:999px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;}
   .pill:hover{background:var(--ink);color:var(--bg);}
   .pill[hidden],#nameForm[hidden]{display:none;}
@@ -326,7 +341,7 @@
   .info-button[hidden]{display:none;}
   .admin-button{right:180px;}
   .cos-button{right:128px;}
-  .cos-ic{width:22px;height:22px;fill:currentColor;display:block;}
+  .cos-ic{width:22px;height:22px;}
   .adm-label{display:block;font-size:12px;font-weight:700;color:var(--ink-soft);margin:14px 0 6px;}
   .adm-field{display:block;width:100%;font:600 14px 'Manrope',sans-serif;padding:10px 14px;border:2px solid var(--bg-soft);border-radius:12px;background:var(--bg);color:var(--ink);}
   textarea.adm-field{resize:vertical;}
@@ -645,7 +660,7 @@
   @keyframes wp30e{from{scale:1 .15;}to{scale:1 1;}}
 
   @media (prefers-reduced-motion: reduce){
-    .wp,.wp i,.wp::before,.wp::after,.loot-box,.loot-box *,.loot-reveal,.loot-card::after{animation:none !important;}
+    .wp,.wp i,.wp::before,.wp::after,.cs-result,.cs-marker,.ev-badge .ev-dot{animation:none !important;}
     .spark{display:none;}
   }
 
@@ -676,13 +691,27 @@
   .ic{display:block;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;}
   .ic-lock{--m:url(data:image/png;base64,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);}
   .ic-loot{--m:url(data:image/png;base64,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);}
+  .ic-menu{--m:url(data:image/png;base64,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);}
+  .ic-piece{--m:url(data:image/png;base64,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);}
 
   /* ---------- Menu cosmétiques ---------- */
   .cos-popup{max-width:520px;}
   .cos-desc{font-size:13px;color:var(--ink-soft);font-weight:600;line-height:1.5;}
-  .cos-loot{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:14px;background:var(--bg-soft);margin:12px 0;}
-  .cos-loot .ic{width:46px;height:46px;flex-shrink:0;background:linear-gradient(135deg,#ffd166,#ef3340);}
-  .cos-loot .lt{flex:1;font-size:13px;font-weight:700;line-height:1.5;}
+  .cos-wallet{display:flex;align-items:center;gap:14px;padding:14px;border-radius:14px;background:var(--bg-soft);margin:12px 0 10px;}
+  .cos-wallet > .ic{width:46px;height:46px;flex-shrink:0;background:linear-gradient(135deg,#7ae0ff,#b28dff);}
+  .cw-main{flex:1;min-width:0;}
+  .cw-num{font-size:15px;font-weight:800;}
+  .cw-num b{font-size:26px;font-variant-numeric:tabular-nums;}
+  .cw-bar{height:8px;border-radius:999px;background:var(--bg);margin:6px 0 5px;overflow:hidden;}
+  .cw-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7ae0ff,#b28dff);transition:width .4s;}
+  .cw-sub{font-size:12px;font-weight:700;color:var(--ink-soft);line-height:1.4;}
+  .cos-buy{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px;font-size:14px;margin-bottom:10px;}
+  .cos-buy .ic{width:18px;height:18px;flex:none;}
+  .cos-buy:disabled{opacity:.45;cursor:default;}
+  .cos-event{padding:12px 14px;border-radius:14px;background:var(--bg-soft);font-size:13px;font-weight:600;line-height:1.55;margin-bottom:10px;}
+  .cos-event b{font-weight:800;}
+  .cos-event .live{color:var(--red);}
+  .cos-today{display:inline-block;font-weight:800;}
   #cosCount{font-size:12px;font-weight:700;color:var(--ink-soft);margin:6px 0 10px;min-height:1em;}
   #cosGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
   .cos-tile{position:relative;height:74px;border-radius:12px;overflow:hidden;border:2px solid var(--bg-soft);background:var(--bg-soft);color:var(--ink);font:800 13px 'Manrope',sans-serif;cursor:pointer;text-align:left;padding:0;}
@@ -695,34 +724,71 @@
   .cos-tile.locked .ic{width:26px;height:26px;opacity:.7;}
   #cosMsg{font-size:13px;color:var(--ink-soft);margin-top:12px;min-height:1em;}
 
-  /* ---------- Lootbox ---------- */
-  #lootOverlay{z-index:250;background:radial-gradient(circle at 50% 40%,rgba(60,30,90,.94),rgba(0,0,0,.96));}
-  #lootClose{color:#fff;position:fixed;top:16px;right:16px;width:40px;height:40px;font-size:30px;}
-  .loot-stage{position:relative;display:flex;flex-direction:column;align-items:center;gap:22px;width:min(380px,100%);text-align:center;color:#fff;}
-  .loot-title{font-weight:800;font-size:20px;min-height:1.4em;}
-  .loot-box{position:relative;width:150px;height:150px;cursor:pointer;outline:none;--p:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;}
-  .loot-box[hidden],.loot-prog[hidden],.loot-reveal[hidden]{display:none;}
-  .lb-glow{position:absolute;left:50%;top:55%;width:280px;height:280px;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle closest-side,rgba(255,220,100,.9),rgba(255,160,40,.35) 50%,transparent);opacity:calc(var(--p) * .9);scale:calc(.4 + var(--p) * .9);pointer-events:none;}
-  .lb-rays{position:absolute;left:50%;top:55%;width:560px;height:560px;translate:-50% -50%;border-radius:50%;background:repeating-conic-gradient(rgba(255,235,150,.55) 0 8deg,transparent 8deg 20deg);-webkit-mask-image:radial-gradient(circle closest-side,#000,transparent);mask-image:radial-gradient(circle closest-side,#000,transparent);opacity:0;pointer-events:none;}
-  .loot-box.open .lb-rays{animation:lootRays 1.6s ease-out forwards,wpRot 6s linear infinite;}
-  .lb-body{position:absolute;inset:0;background:linear-gradient(135deg,#ffd166,#ff5a64);filter:brightness(calc(1 + var(--p) * .7));transition:opacity .45s .2s,scale .45s .2s;}
-  .loot-box.hit{animation:lootShake .38s;}
-  .loot-box.open .lb-body{opacity:0;scale:1.7;}
-  .spark{position:absolute;left:50%;top:55%;width:9px;height:9px;border-radius:50%;pointer-events:none;animation:lootSpark .9s ease-out forwards;}
-  .loot-prog{width:200px;height:8px;border-radius:999px;background:rgba(255,255,255,.2);overflow:hidden;}
-  #lootFill{height:100%;width:0;background:linear-gradient(90deg,#ffd166,#ff5a64);transition:width .25s;}
-  .loot-reveal{display:flex;flex-direction:column;align-items:center;gap:14px;animation:lootIn .6s cubic-bezier(.2,1.4,.4,1);}
-  .loot-card{position:relative;width:min(300px,86vw);height:130px;border-radius:18px;overflow:hidden;box-shadow:0 0 0 3px #ffd166,0 0 40px rgba(255,209,102,.7);}
-  .loot-card::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;z-index:3;background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);animation:lootShine 1.6s .5s ease-out;}
-  .loot-card .nm{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:22px 10px 8px;font-weight:800;font-size:17px;background:linear-gradient(transparent,rgba(0,0,0,.65));text-shadow:0 1px 3px rgba(0,0,0,.8);}
-  .loot-new{font-weight:800;letter-spacing:.22em;font-size:12px;color:#ffd166;}
-  .loot-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;}
-  .loot-btns .pill:disabled{opacity:.6;cursor:default;}
-  @keyframes lootShake{0%,100%{translate:0 0;rotate:0deg;}20%{translate:-6px 0;rotate:-4deg;}40%{translate:6px -3px;rotate:4deg;}60%{translate:-5px 0;rotate:-3deg;}80%{translate:4px 0;rotate:2deg;}}
-  @keyframes lootRays{0%{opacity:0;scale:.2;}30%{opacity:1;scale:1;}100%{opacity:0;scale:1.25;}}
+  /* ---------- Ouverture de lootbox : style caisse CS2 ---------- */
+  #lootOverlay{z-index:250;background:radial-gradient(ellipse at 50% 15%,#1b2233 0,#090b11 70%);overflow-y:auto;padding:0;}
+  #lootClose{color:#fff;position:fixed;top:16px;right:16px;width:40px;height:40px;font-size:30px;z-index:5;}
+  #lootClose:disabled{opacity:.25;cursor:default;}
+  .cs-stage{width:100%;max-width:1200px;margin:auto;padding:56px 0 36px;display:flex;flex-direction:column;align-items:center;gap:22px;color:#fff;text-align:center;}
+  .cs-head{display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 20px;}
+  .cs-head .ic{width:64px;height:64px;background:linear-gradient(135deg,#ffd166,#ff5a64);}
+  .cs-title{font-weight:800;font-size:22px;letter-spacing:.04em;}
+  .cs-sub{font-size:13px;font-weight:600;color:#9aa4b8;min-height:1.4em;max-width:560px;line-height:1.5;}
+  .cs-frame{position:relative;width:100%;background:linear-gradient(#0f131c,#0a0d14);border-block:1px solid #262e40;--cw:160px;--ch:150px;}
+  .cs-view{position:relative;height:calc(var(--ch) + 40px);overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);}
+  .cs-strip{position:absolute;left:0;top:20px;height:var(--ch);display:flex;gap:8px;will-change:transform;}
+  .cs-strip.go{transition:transform var(--dur,7s) cubic-bezier(.08,.6,.1,1);}
+  .cs-card{position:relative;flex:none;width:var(--cw);height:100%;border-radius:8px;overflow:hidden;background:#151a25;border-bottom:4px solid var(--c,#4b69ff);transition:filter .35s,scale .35s;}
+  .cs-card .wp{inset:0 0 30px 0;}
+  .cs-card .nm{position:absolute;left:0;right:0;bottom:0;height:26px;display:flex;align-items:center;justify-content:center;padding:0 6px;font-size:12px;font-weight:800;color:#e9edf7;background:#10141d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  /* Pendant le défilement, les 60 papiers-peints sont figés (beaucoup plus fluide sur les petits ordinateurs) ; seule la carte gagnante s'anime à l'arrivée */
+  .cs-strip .cs-card:not(.win) .wp,.cs-strip .cs-card:not(.win) .wp *,.cs-strip .cs-card:not(.win) .wp::before,.cs-strip .cs-card:not(.win) .wp::after{animation-play-state:paused;}
+  .cs-card.hot{filter:brightness(1.3);}
+  .cs-card.dim{filter:brightness(.4) saturate(.6);}
+  .cs-card.win{scale:1.08;z-index:2;box-shadow:0 0 0 3px var(--c),0 0 46px var(--c);}
+  .cs-marker{position:absolute;left:50%;top:0;bottom:0;width:3px;translate:-50% 0;background:#ffcf4a;box-shadow:0 0 14px 2px rgba(255,190,50,.75);z-index:3;pointer-events:none;}
+  .cs-marker::before,.cs-marker::after{content:"";position:absolute;left:50%;translate:-50% 0;border:9px solid transparent;}
+  .cs-marker::before{top:0;border-top-color:#ffcf4a;border-bottom-width:0;}
+  .cs-marker::after{bottom:0;border-bottom-color:#ffcf4a;border-top-width:0;}
+  .cs-marker.tick{animation:csTick .14s ease-out;}
+  .cs-burst{position:absolute;inset:0;pointer-events:none;z-index:4;}
+  .cs-burst .spark{left:50%;top:50%;}
+  .cs-open{display:flex;align-items:center;gap:8px;background:#ffcf4a;border-color:#ffcf4a;color:#1a1300;padding:14px 38px;font-size:16px;}
+  .cs-open .ic{width:20px;height:20px;flex:none;}
+  .cs-open:disabled{opacity:.55;cursor:default;}
+  .cs-open[hidden],.cs-result[hidden]{display:none;}
+  .cs-result{display:flex;flex-direction:column;align-items:center;gap:12px;animation:lootIn .55s cubic-bezier(.2,1.3,.4,1);}
+  .cs-got{font-weight:800;letter-spacing:.22em;font-size:12px;color:#ffd166;}
+  .cs-won{font-weight:800;font-size:28px;}
+  .cs-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;padding:0 16px;}
+  .cs-btns .pill{background:transparent;border-color:#fff;color:#fff;padding:11px 22px;font-size:14px;}
+  .cs-btns .pill.main{background:#ffcf4a;border-color:#ffcf4a;color:#1a1300;}
+  .cs-btns .pill:disabled{opacity:.55;cursor:default;}
+  .cs-btns .pill[hidden]{display:none;}
+  /* ----- Phase 1 : on clique plusieurs fois sur la lootbox pour l'ouvrir ----- */
+  .cs-crate-wrap{display:flex;flex-direction:column;align-items:center;gap:26px;padding:18px 0 6px;}
+  .cs-crate-wrap[hidden],.cs-frame[hidden]{display:none;}
+  .cs-stage:has(.cs-crate-wrap:not([hidden])) .cs-head .ic{display:none;} /* le grand coffre cliquable remplace l'icône de l'en-tête */
+  .cs-crate{position:relative;width:190px;height:190px;cursor:pointer;outline:none;--p:0;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;}
+  .cs-crate:focus-visible{outline:2px dashed #ffcf4a;outline-offset:12px;border-radius:24px;}
+  .cs-glow{position:absolute;left:50%;top:50%;width:380px;height:380px;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle closest-side,rgba(255,200,80,.9),rgba(255,140,40,.32) 50%,transparent);opacity:calc(var(--p) * .95);scale:calc(.35 + var(--p) * .95);pointer-events:none;transition:opacity .25s,scale .25s;}
+  .cs-rays{position:absolute;left:50%;top:50%;width:640px;height:640px;translate:-50% -50%;border-radius:50%;background:repeating-conic-gradient(rgba(255,230,150,.55) 0 8deg,transparent 8deg 20deg);-webkit-mask-image:radial-gradient(circle closest-side,#000,transparent);mask-image:radial-gradient(circle closest-side,#000,transparent);opacity:0;pointer-events:none;}
+  .cs-crate .cs-crate-ic{position:absolute;inset:0;background:linear-gradient(135deg,#ffd166,#ff5a64);filter:brightness(calc(1 + var(--p) * .75));transition:opacity .45s .15s,scale .45s .15s;}
+  .cs-crate .spark{left:50%;top:50%;}
+  .cs-crate.hit{animation:csShake .38s;}
+  .cs-crate.open{cursor:default;}
+  .cs-crate.open .cs-crate-ic{opacity:0;scale:1.8;}
+  .cs-crate.open .cs-rays{animation:csRays 1.4s ease-out forwards,wpRot 6s linear infinite;}
+  .cs-prog{width:240px;height:8px;border-radius:999px;background:rgba(255,255,255,.16);overflow:hidden;}
+  .cs-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd166,#ff5a64);transition:width .25s;}
+  .cs-frame.enter{animation:csFrameIn .7s cubic-bezier(.2,.9,.3,1);}
+  @keyframes csShake{0%,100%{translate:0 0;rotate:0deg;}20%{translate:-8px 0;rotate:-5deg;}40%{translate:8px -4px;rotate:5deg;}60%{translate:-6px 0;rotate:-3deg;}80%{translate:5px 0;rotate:2deg;}}
+  @keyframes csRays{0%{opacity:0;scale:.2;}30%{opacity:1;scale:1;}100%{opacity:0;scale:1.3;}}
+  @keyframes csFrameIn{from{opacity:0;translate:0 26px;}to{opacity:1;translate:0 0;}}
+  @media (prefers-reduced-motion: reduce){ .cs-crate,.cs-crate *,.cs-frame.enter{animation:none !important;} }
+  .spark{position:absolute;width:9px;height:9px;border-radius:50%;pointer-events:none;animation:lootSpark .9s ease-out forwards;}
+  @keyframes csTick{0%{box-shadow:0 0 28px 8px rgba(255,225,130,1);}100%{box-shadow:0 0 14px 2px rgba(255,190,50,.75);}}
   @keyframes lootSpark{0%{translate:0 0;scale:1;opacity:1;}100%{translate:var(--dx) var(--dy);scale:0;opacity:0;}}
   @keyframes lootIn{from{opacity:0;scale:.3;translate:0 40px;}to{opacity:1;scale:1;translate:0 0;}}
-  @keyframes lootShine{to{left:130%;}}
 </style>
 </head>
 <body>
@@ -795,7 +861,10 @@
 
   <button class="info-button chat-button" id="chatBtn" aria-label="Chat" aria-expanded="false" type="button"><img class="gear" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAF7ElEQVR42t2bW6gVVRiAv5m9T5mpFWkXCiWL1OyiFBVhkRH0rtDloZduEBn2kkU9BD0EEURQdLOnMuqpFClLCLrYTbNADxqHiPJkF+GU0vFoZ++Z6WH+dfxdzGXNOTN7Zu8Fi9l79vyz1/+vf/3336Pa4QG+XAEiICj4fCjXyhZY9vBlhjKTxinAqUBLEeVYBnFastasd9ZKAE8WGVi7NR9YDlwJLAMWA+cBZwCzgSF5vgMcBf4G/gB+AoaBPcCPwLhFYK9qziiCeNu6dwWwAfgEGJNFzmT+BrwHPAAsSuGMWhBvqe9nyQK/UFwQKfbuyOzK90Cxs5mB/N5Vz4fWu8aBLcAaOUaaED0bvvq8AHhKdkkv1CAblsABoSKMvj8MPAicZsmeSkdbXR8BflcL6paIdBFi7APuqpobPEXdG4Cd1m5XiXTaDCxCfAAsqUI2aLZ6Uv1pXYhnEeIwcE/Cpk17GHaaB7xvsWHUsKnX9Ipauz9T5C8Adjds17NkREc+fywbNy0iGICFwIi8cLLBiNvTrPUbUdGFiOArFbdf7XzUZ9MQ4SuxOn0XwWgMnCFgRx8jbxNhi1Lfnouef70P2T6PCM9YOKYKvdsHYOejBMs0Am5LM5aMGbkAOKTs9UEhgPE9fhXNMCUPtK4MgeeBmwSgpw5GD5y3QDTCELBdxSKmzMbLhFWChuv6mdgIJvCy2FiKvgo9PS4CIqzLx+4BF4TALOAxwXnKNrgQmFC+eTSg0+D3L3CuNnruFL86GNDdt2XBHOAOHV9bIxQqgnxkRXGCAjG6umANESJgrblxiQiGqAD7B45eWZNgIwvHo8BFbeBGEQyho8Ogn/sM+EGsraXAamBuxrvqgk0ShrNF5U+Zvd0CO78LuDbh5YuATSnvqws2i1teRbylyMHyM79/L9Q2NkRbpjacNlp/VBdsHi47AEYdz78Jb6+UPxtK8Sd8OVK/KLi6YPPkwAEk1u7KMp86RF6Nt/W0wByvCdbFmRs3VHNRPQDfiRDxcp715Fk9eg3rotJnFY2VdQro6k5DYDM1gi8mMDnGhKHmUsU+Wc96wKXW/V7DuhhH/yHZ2DwhaGzoI2JDeynnUSdLv7Uiyb2G7ToIwT81QOAoCN+1BE9LqSWzuHXWO+uCzVODuwHenIYB8ZrSyfZYZ2WA64bNwmOTJ4AvFogCGXPzZ+AdoeIkcQHEWuD6DMeqLlh7GFzXQ1zQ0JlBGqqIw1InbFKg9CpjWQ1P4yWBqgPoqs9NhtU47gHavrxgs2KzIhmkNGHUVFiN41YhHOYYDHo4zC6yWGbnArc3OPVddgr9Q+1bGPa5pWBkpZ8JsMp2rgwXfDTARDA4bU5Kl5svy0uu8GrauZ8ALtblMy3lOLSAv+S6WtRF5WVnPRpd0RYbgG2CY5hWG+Cr2oDuAGWGt7qU0Zk8wUJO1AAGA3DuRyQx6lRMaSh0nbih/ZosNcgf4kT9oPORHrKirJ0+Zfsx4Oos1vczQks+cZFUvwq8g8Ct4jW203oR/Byb+UgfIW7y/21JoKyS7FFL2/xFCJAWg2/aMOfdF2TfAG6W/EArp0UnkwAecd1AkxEPVDzwIHHV+P1i8Ph5yLsQZlsD7YHQEsqTwEvAOWVVipvw8nzi6usiafNuRaZ0kNAnMAm8Dawou1fAhJcfLqACwxSDKbBaZUKH8HuQ0zYzSlzNdnkVvUPGSZgricPQMcRsFvkycK8cnTEHONco7gHgLQl+zktIipbWNmek5kbgvpxIcaTUTgg8ATzLyf1EK8WiXCFe2PnAmZzc8KTHMeAf4h6k/ZIS3wnsJa7o0FxaSg+hl4D8euAFZVDYSIfWedsrofXPHRoc5wFnE/cNnq76BieJK7cOE/cOTmSY6JX0Cxo2WmIVHwUZkddR4FGVXW6leJftaQgnG7byyjWzwGscpPyXwEOqEaGI9PWUR9aypu9a009FrbO+IPkccLew2oS4xSPA18TlNPssxBvRwlp27/AcuR5PsKPT+oQHhgC2/ayDCKV3b9c9/gfWwPfrO334UwAAAABJRU5ErkJggg=="><span class="chat-dot" aria-hidden="true"></span></button>
 
-  <button class="info-button cos-button" id="cosBtn" aria-label="Cosmétiques" type="button"><svg class="cos-ic" viewBox="0 0 512 512" aria-hidden="true"><defs><mask id="cosMask"><rect width="512" height="512" fill="#fff"/><path d="M125 432C125 418 100 414 90 430C78 452 100 475 128 470C165 462 172 418 150 395C125 368 78 372 58 405C40 438 50 478 85 495" fill="none" stroke="#000" stroke-width="18" stroke-linecap="round"/></mask></defs><path mask="url(#cosMask)" d="M210 6C150 -4 100 30 90 90L15 370C-4 440 30 500 110 510L420 512Q440 512 445 492L510 150Q514 124 490 120C440 118 400 112 365 90C320 60 290 12 210 6Z"/></svg><span class="chat-dot" aria-hidden="true"></span></button>
+  <button class="info-button cos-button" id="cosBtn" aria-label="Cosmétiques" type="button"><span class="ic ic-menu cos-ic" aria-hidden="true"></span><span class="chat-dot" aria-hidden="true"></span></button>
+
+  <button class="ev-badge" id="evBadge" type="button" aria-label="Événement du jour : ouvrir les cosmétiques"><span class="ev-dot" aria-hidden="true"></span><span><span class="ev-t" id="evT">Événement</span><span class="ev-s" id="evS"></span></span></button>
+  <div class="ev-toast" id="evToast" role="status" aria-live="polite"><span class="ic ic-piece" aria-hidden="true"></span><span id="evToastT"></span></div>
 
   <section class="chat-panel" id="chatPanel" aria-label="Chat en direct" hidden>
     <div class="chat-head">
@@ -825,12 +894,17 @@
     <div class="info-popup cos-popup">
       <button class="info-popup-close" id="cosClose" aria-label="Fermer" type="button">&times;</button>
       <h2>Cosmétiques</h2>
-      <p class="cos-desc">Ton papier-peint s'affiche derrière tes messages dans le chat. Tu gagnes une lootbox tous les 10 000 points, sans dépenser tes points.</p>
-      <div class="cos-loot" id="cosLoot">
-        <span class="ic ic-loot" aria-hidden="true"></span>
-        <div class="lt" id="cosLootText"></div>
-        <button class="pill" id="cosLootBtn" type="button" hidden>Ouvrir</button>
+      <p class="cos-desc">Gagne des morceaux de papier-peint en participant à l'événement quotidien, puis échange-les contre des lootboxes. Ton papier-peint s'affiche derrière tes messages dans le chat.</p>
+      <div class="cos-wallet">
+        <span class="ic ic-piece" aria-hidden="true"></span>
+        <div class="cw-main">
+          <div class="cw-num"><b id="cosPieces">0</b> morceaux</div>
+          <div class="cw-bar"><i id="cosBarFill"></i></div>
+          <div class="cw-sub" id="cosPieceSub"></div>
+        </div>
       </div>
+      <button class="pill cos-buy" id="cosBuy" type="button" disabled><span class="ic ic-loot" aria-hidden="true"></span>Acheter une lootbox · 35 <span class="ic ic-piece" aria-hidden="true"></span></button>
+      <div class="cos-event" id="cosEvent"></div>
       <div id="cosCount"></div>
       <div id="cosGrid"></div>
       <div id="cosMsg"></div>
@@ -839,19 +913,31 @@
 
   <div class="overlay" id="lootOverlay" role="dialog" aria-modal="true" aria-label="Ouverture de lootbox">
     <button class="info-popup-close" id="lootClose" aria-label="Fermer" type="button">&times;</button>
-    <div class="loot-stage">
-      <div class="loot-title" id="lootTitle">Clique pour ouvrir !</div>
-      <div class="loot-box" id="lootBox" role="button" tabindex="0" aria-label="Ouvrir la lootbox">
-        <div class="lb-glow"></div>
-        <div class="lb-rays"></div>
-        <div class="lb-body ic ic-loot"></div>
+    <div class="cs-stage">
+      <div class="cs-head">
+        <span class="ic ic-loot" aria-hidden="true"></span>
+        <div class="cs-title" id="lootTitle">Lootbox papier-peint</div>
+        <div class="cs-sub" id="csSub"></div>
       </div>
-      <div class="loot-prog" id="lootProg"><div id="lootFill"></div></div>
-      <div class="loot-reveal" id="lootReveal" hidden>
-        <div class="loot-new">NOUVEAU PAPIER-PEINT</div>
-        <div class="loot-card" id="lootCard"></div>
-        <div class="loot-btns">
-          <button class="pill" id="lootEquip" type="button">Équiper</button>
+      <div class="cs-crate-wrap" id="csCrateWrap">
+        <div class="cs-crate" id="csCrate" role="button" tabindex="0" aria-label="Lootbox : clique plusieurs fois pour l'ouvrir">
+          <div class="cs-glow"></div>
+          <div class="cs-rays"></div>
+          <div class="cs-crate-ic ic ic-loot"></div>
+        </div>
+        <div class="cs-prog" aria-hidden="true"><i id="csProgFill"></i></div>
+      </div>
+      <div class="cs-frame" id="csFrame" hidden>
+        <div class="cs-view" id="csView"><div class="cs-strip" id="csStrip"></div></div>
+        <div class="cs-marker" id="csMarker"></div>
+        <div class="cs-burst" id="csBurst"></div>
+      </div>
+      <div class="cs-result" id="csResult" hidden>
+        <div class="cs-got">VOUS AVEZ OBTENU</div>
+        <div class="cs-won" id="csWon"></div>
+        <div class="cs-btns">
+          <button class="pill main" id="lootEquip" type="button">Équiper</button>
+          <button class="pill" id="lootAgain" type="button" hidden>Ouvrir une autre · 35</button>
           <button class="pill" id="lootNext" type="button">Continuer</button>
         </div>
       </div>
@@ -1103,6 +1189,92 @@
     return { play: play, close: close };
   })();
 
+  // ---------- Événement quotidien (morceaux de papier-peint) ----------
+  // Chaque jour, un événement d'1 heure démarre à une heure aléatoire entre 8 h et 20 h (heure de Toronto : il
+  // commence entre 8 h 00 et 19 h 00, donc il est toujours fini à 20 h). L'heure est calculée à partir de la date
+  // seulement (générateur pseudo-aléatoire « gradué » par la date) : tout le monde obtient la même heure, sans
+  // aucune lecture ni écriture Firebase. Le gain de morceaux est géré dans le module (voir « Cosmétiques »).
+  window.TMEvt = (function(){
+    var TZ = 'America/Toronto', DUR = 60 * 60 * 1000;
+    var fmt = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    function parts(ms){
+      var o = {};
+      fmt.formatToParts(new Date(ms)).forEach(function(p){ o[p.type] = p.value; });
+      return { y: +o.year, mo: +o.month, d: +o.day, h: (+o.hour) % 24, mi: +o.minute, s: +o.second };
+    }
+    function pad(n){ return (n < 10 ? '0' : '') + n; }
+    function dayKey(ms){ var p = parts(ms); return p.y + '-' + pad(p.mo) + '-' + pad(p.d); }
+    function addDays(key, n){
+      var a = key.split('-').map(Number);
+      return new Date(Date.UTC(a[0], a[1] - 1, a[2] + n)).toISOString().slice(0, 10);
+    }
+    // Heure de Toronto (a/m/j h:mi) -> millisecondes UTC
+    function toMs(y, mo, d, h, mi){
+      var guess = Date.UTC(y, mo - 1, d, h, mi), p = parts(guess);
+      return guess - (Date.UTC(p.y, p.mo - 1, p.d, p.h, p.mi, p.s) - guess);
+    }
+    function hash(s){
+      var h = 2166136261 >>> 0;
+      for (var i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+      return h;
+    }
+    function rng(a){ // mulberry32
+      return function(){
+        a = (a + 0x6D2B79F5) >>> 0;
+        var t = a;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+    function eventFor(key){
+      var r = rng(hash('timer-mallet-evenement:' + key));
+      r();
+      var slot = Math.floor(r() * 133);   // 133 départs possibles : 8 h 00, 8 h 05 … 19 h 00
+      var mins = 8 * 60 + slot * 5, a = key.split('-').map(Number);
+      var start = toMs(a[0], a[1], a[2], Math.floor(mins / 60), mins % 60);
+      return { key: key, start: start, end: start + DUR };
+    }
+    function state(now){
+      var key = dayKey(now), ev = eventFor(key);
+      if (now < ev.start) return { phase: 'before', ev: ev, ms: ev.start - now };
+      if (now < ev.end) return { phase: 'live', ev: ev, ms: ev.end - now };
+      return { phase: 'after', ev: ev, next: eventFor(addDays(key, 1)) };
+    }
+    function label(ms){ var p = parts(ms); return p.h + ' h ' + pad(p.mi); }
+    function clock(ms){
+      var s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60);
+      return (h ? h + ':' + pad(m) : m) + ':' + pad(s % 60);
+    }
+    function human(ms){
+      var m = Math.ceil(ms / 60000);
+      return m >= 60 ? Math.floor(m / 60) + ' h ' + pad(m % 60) + ' min' : clock(ms);
+    }
+
+    var api = { state: state, dayKey: dayKey, label: label, clock: clock, eventFor: eventFor, progress: null, onSecond: null };
+
+    function render(){
+      var b = document.getElementById('evBadge');
+      if (!b) return;
+      var s = state(Date.now()), t = document.getElementById('evT'), sub = document.getElementById('evS');
+      b.classList.toggle('live', s.phase === 'live');
+      b.classList.toggle('soon', s.phase === 'before');
+      if (s.phase === 'live'){
+        t.textContent = 'Événement en cours';
+        sub.textContent = 'Fin dans ' + clock(s.ms) + (api.progress ? api.progress() : '');
+      } else if (s.phase === 'before'){
+        t.textContent = 'Événement à ' + label(s.ev.start);
+        sub.textContent = 'Dans ' + human(s.ms);
+      } else {
+        t.textContent = 'Événement terminé';
+        sub.textContent = 'Prochain demain à ' + label(s.next.start);
+      }
+    }
+    render();
+    setInterval(render, 1000);
+    return api;
+  })();
+
   // ---------- Compte à rebours (secondes restantes) ----------
   var target = new Date(2027, 5, 23, 16, 0, 0).getTime(); // 23 juin 2027, 16h00
   var start = new Date(2026, 7, 26, 0, 0, 0).getTime();   // 26 août 2026
@@ -1202,6 +1374,7 @@
     if (afk.state === 'asking'){ afk.held += n; return; } // on garde les secondes jusqu'à la réponse
     addScore(n);
     afk.since += n; saveAfk();
+    if (window.TMEvt && TMEvt.onSecond) TMEvt.onSecond(n); // présence pendant l'événement quotidien
   }
   function afkTick(){
     if (afk.state !== 'asking') return;
@@ -1279,7 +1452,7 @@
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
   import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-  import { getFirestore, doc, setDoc, getDoc, getDocFromServer, addDoc, onSnapshot, runTransaction, deleteDoc, startAfter,collection, query, orderBy, limit, where, getDocs, getCountFromServer, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+  import { getFirestore, doc, setDoc, updateDoc, getDoc, getDocFromServer, addDoc, onSnapshot, runTransaction, deleteDoc, startAfter,collection, query, orderBy, limit, where, getDocs, getCountFromServer, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
   // ⚠️ Remplace par la config de ton projet (Firebase > Paramètres du projet > Vos applications)
   const firebaseConfig = {
@@ -1661,14 +1834,18 @@
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeOnline(); });
 
   // ---------- Cosmétiques (papiers-peints) ----------
-  // Collection stockée dans cosmetics/{uid} = { owned: [ids], equipped: id | null }.
-  // 1 lootbox par tranche de 10 000 points (score enregistré sur le serveur) : lootboxes disponibles =
-  // min(30, floor(score / 10 000)) - papiers-peints déjà possédés. Les points ne sont jamais dépensés.
-  // firestore.rules vérifie que le nombre de papiers-peints ne dépasse pas ce que le score permet.
-  var COS_N = 30, COS_STEP = 10000, LOOT_CLICKS = 7;
+  // cosmetics/{uid} = { owned: [ids], equipped: id | null, pieces: n, evAt: horodatage, evN: n }
+  // Les « morceaux de papier-peint » (pieces) se gagnent pendant l'événement quotidien : 1 morceau par tranche de
+  // 5 minutes de présence active (12 au maximum par jour). Une lootbox coûte 35 morceaux et donne 1 papier-peint au
+  // hasard parmi ceux qu'on n'a pas encore. firestore.rules vérifie tout : gains espacés de 5 min et limités à 12 par
+  // jour, achat = exactement 35 morceaux pour 1 papier-peint de plus.
+  var COS_N = 30, LOOT_PRICE = 35, EV_BLOCK = 300, EV_MAX = 12;
   var COS_NAMES = ['Aurore boréale','Vagues','Tunnel infini','Particules','Pluie','Neige','Matrice','Synthwave','Lampe à lave','Plasma','Arc-en-ciel','Coucher de soleil','Abysses','Feu','Orage','Néon','Étoiles filantes','Galaxie','Losanges','Pois','Bonbon','Radar','Bokeh','Lucioles','Confettis','Vieille télé','Dunes','Rayons de soleil','Hypnose','Égaliseur'];
-  var cosOwned = [], cosEquipped = null, cosReady = false;
-  var lootClicks = 0, lootBusy = false, lootLast = null;
+  // Couleur d'accent de chaque papier-peint (liseré des cartes dans l'animation d'ouverture)
+  var COS_COLORS = ['#3cffa0','#4facfe','#c04bff','#ff8ae2','#9fc3ea','#cfe6ff','#38e86a','#ff3d94','#ff7a00','#9d4edd','#ffc371','#ff6a88','#1e90ff','#ff4500','#aac4ff','#00f0ff','#b9c7ff','#b28dff','#ff6ec8','#ff8fb1','#feca57','#00ff6e','#ffd36e','#ffeb5a','#ffd93d','#7affc8','#e8a65c','#ffa726','#be185d','#00f5a0'];
+  var cosOwned = [], cosEquipped = null, cosReady = false, cosExists = false;
+  var cosPieces = 0, cosEvN = 0, cosEvAt = 0; // cosEvAt : dernier gain (ms, horloge du serveur)
+  var reducedMotion = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   function wpEl(id){
     var d = document.createElement('div');
@@ -1677,40 +1854,55 @@
     for (var k = 0; k < 3; k++) d.appendChild(document.createElement('i'));
     return d;
   }
-  function cosAvail(){ return Math.max(0, Math.min(COS_N, Math.floor(sent / COS_STEP)) - cosOwned.length); }
+  function randInt(n){
+    var a = new Uint32Array(1);
+    crypto.getRandomValues(a);
+    return a[0] % n;
+  }
   function cosMenuOpen(){ return $('cosOverlay').classList.contains('open'); }
-  function lootOpen(){ return $('lootOverlay').classList.contains('open'); }
+  function lootIsOpen(){ return $('lootOverlay').classList.contains('open'); }
+  function cosCanBuy(){ return !!user && cosReady && cosPieces >= LOOT_PRICE && cosOwned.length < COS_N; }
+  // Nombre de morceaux déjà gagnés aujourd'hui (jour de Toronto, comme l'événement)
+  function cosToday(){ return cosEvAt && TMEvt.dayKey(cosEvAt) === TMEvt.dayKey(Date.now()) ? cosEvN : 0; }
 
   function cosDot(){
-    var on = !!user && cosReady && cosAvail() > 0;
+    var on = cosCanBuy();
     $('cosBtn').classList.toggle('has-new', on);
-    $('cosBtn').setAttribute('aria-label', on ? 'Cosmétiques (lootbox disponible)' : 'Cosmétiques');
+    $('cosBtn').setAttribute('aria-label', on ? 'Cosmétiques (tu peux acheter une lootbox)' : 'Cosmétiques');
+    TMEvt.progress = function(){ return user && cosReady ? ' · ' + cosToday() + '/' + EV_MAX : ''; };
   }
 
-  function cosLootUi(){
-    var t = $('cosLootText'), b = $('cosLootBtn');
-    b.hidden = true;
-    if (!user){ t.textContent = 'Connecte-toi avec Google pour débloquer des cosmétiques.'; return; }
-    if (sent < 0){ t.textContent = "Choisis d'abord un pseudo pour débloquer des cosmétiques."; return; }
-    if (!cosReady){ t.textContent = 'Chargement…'; return; }
-    var a = cosAvail();
-    if (a > 0){
-      t.textContent = a + (a > 1 ? ' lootboxes disponibles !' : ' lootbox disponible !');
-      b.hidden = false;
-    } else if (cosOwned.length >= COS_N){
-      t.textContent = 'Collection complète : tu as les ' + COS_N + ' papiers-peints !';
+  // ----- Menu : portefeuille, événement, collection -----
+  function cosWallet(){
+    $('cosPieces').textContent = cosPieces.toLocaleString('fr-FR');
+    $('cosBarFill').style.width = Math.min(100, cosPieces / LOOT_PRICE * 100) + '%';
+    var t;
+    if (!user) t = 'Connecte-toi avec Google pour gagner des morceaux.';
+    else if (!cosReady) t = 'Chargement…';
+    else if (cosOwned.length >= COS_N) t = 'Collection complète : tu as les ' + COS_N + ' papiers-peints !';
+    else if (cosPieces >= LOOT_PRICE) t = 'Tu peux acheter une lootbox !';
+    else t = 'Encore ' + (LOOT_PRICE - cosPieces) + ' morceau' + (LOOT_PRICE - cosPieces > 1 ? 'x' : '') + ' avant ta prochaine lootbox.';
+    $('cosPieceSub').textContent = t;
+    $('cosBuy').disabled = !cosCanBuy();
+  }
+  function cosEventInfo(){
+    var el = $('cosEvent'), s = TMEvt.state(Date.now()), html;
+    var range = TMEvt.label(s.ev.start) + ' à ' + TMEvt.label(s.ev.end);
+    if (s.phase === 'live'){
+      html = '<b class="live">Événement en cours !</b> Jusqu\'à ' + TMEvt.label(s.ev.end) + ' (encore ' + TMEvt.clock(s.ms) + '). Reste actif sur la page : tu gagnes 1 morceau toutes les 5 minutes.';
+    } else if (s.phase === 'before'){
+      html = '<b>Événement d\'aujourd\'hui : ' + range + '.</b> Pendant 1 heure, tu gagnes 1 morceau toutes les 5 minutes passées sur le site (12 au maximum).';
     } else {
-      var left = (cosOwned.length + 1) * COS_STEP - TM.get();
-      t.textContent = left > 0
-        ? 'Prochaine lootbox dans ' + left.toLocaleString('fr-FR') + ' points.'
-        : 'Synchronisation de ton score en cours…';
+      html = '<b>L\'événement d\'aujourd\'hui est terminé.</b> Le prochain a lieu demain de ' + TMEvt.label(s.next.start) + ' à ' + TMEvt.label(s.next.end) + '.';
     }
+    if (user && cosReady) html += ' <span class="cos-today">Aujourd\'hui : ' + cosToday() + ' / ' + EV_MAX + ' morceaux.</span>';
+    el.innerHTML = html; // texte fabriqué par ce code uniquement (aucune donnée de joueur)
   }
-
   function cosRender(){
+    cosWallet();
+    cosEventInfo();
     var g = $('cosGrid');
     g.replaceChildren();
-    cosLootUi();
     $('cosCount').textContent = user && cosReady ? cosOwned.length + ' / ' + COS_N + ' papiers-peints débloqués' : '';
     if (!user) return;
     var none = document.createElement('button');
@@ -1742,13 +1934,14 @@
       })(id);
     }
   }
-
   function cosUi(){ cosDot(); if (cosMenuOpen()) cosRender(); }
 
   function cosReset(){
-    cosOwned = []; cosEquipped = null; cosReady = false;
+    cosOwned = []; cosEquipped = null; cosReady = false; cosExists = false;
+    cosPieces = 0; cosEvN = 0; cosEvAt = 0;
+    evSec = 0; evKey = ''; evBusy = false; evRetryAt = 0;
     $('cosOverlay').classList.remove('open');
-    lootBusy = false;
+    csState = 'idle'; clearTimeout(csTimer); cancelAnimationFrame(csRaf);
     $('lootOverlay').classList.remove('open');
     cosDot();
   }
@@ -1759,12 +1952,16 @@
     try {
       var d = await getDocFromServer(doc(db, 'cosmetics', u.uid));
       if (user !== u) return;
-      if (d.exists()){
+      cosExists = d.exists();
+      if (cosExists){
         var x = d.data();
         cosOwned = (Array.isArray(x.owned) ? x.owned : []).filter(function(v, i, a){
           return Number.isInteger(v) && v >= 1 && v <= COS_N && a.indexOf(v) === i;
         });
         cosEquipped = Number.isInteger(x.equipped) && cosOwned.indexOf(x.equipped) !== -1 ? x.equipped : null;
+        cosPieces = Number.isInteger(x.pieces) && x.pieces > 0 ? x.pieces : 0;
+        cosEvN = Number.isInteger(x.evN) && x.evN > 0 ? x.evN : 0;
+        cosEvAt = x.evAt && x.evAt.toMillis ? x.evAt.toMillis() : 0;
       }
       cosReady = true;
     } catch(e) {}
@@ -1772,11 +1969,11 @@
   }
 
   async function cosEquip(id){
-    if (!user || !cosReady || id === cosEquipped) return;
+    if (!user || !cosReady || !cosExists || id === cosEquipped) return;
     var u = user;
     $('cosMsg').textContent = '';
     try {
-      await setDoc(doc(db, 'cosmetics', u.uid), { owned: cosOwned, equipped: id });
+      await updateDoc(doc(db, 'cosmetics', u.uid), { equipped: id });
       if (user !== u) return;
       cosEquipped = id;
       if (cosMenuOpen()) cosRender();
@@ -1787,129 +1984,295 @@
   }
 
   function cosClose(){ $('cosOverlay').classList.remove('open'); }
-  $('cosBtn').addEventListener('click', function(){
+  function openCos(){
     if (user && !cosReady) cosLoad();
     $('cosMsg').textContent = '';
     cosRender();
     $('cosOverlay').classList.add('open');
-  });
+  }
+  $('cosBtn').addEventListener('click', openCos);
+  $('evBadge').addEventListener('click', openCos);
   $('cosClose').addEventListener('click', cosClose);
   $('cosOverlay').addEventListener('click', function(e){ if (e.target === $('cosOverlay')) cosClose(); });
+  setInterval(function(){ if (cosMenuOpen() && !lootIsOpen()) cosEventInfo(); }, 1000);
 
-  // Dès que le score passe un palier de 10 000, on force l'envoi au serveur (sinon jusqu'à 1 min d'attente)
-  setInterval(function(){
-    if (!user) return;
-    if (cosReady && sent >= 0 && Math.floor(sent / COS_STEP) < COS_N && Math.floor(TM.get() / COS_STEP) > Math.floor(sent / COS_STEP)) sync();
-    cosDot();
-    if (cosMenuOpen() && !lootOpen()) cosLootUi();
-  }, 3000);
-
-  // ----- Lootbox : plusieurs clics pour l'ouvrir -----
-  function lootSetProgress(p){
-    $('lootBox').style.setProperty('--p', p);
-    $('lootFill').style.width = Math.round(p * 100) + '%';
+  // ----- Événement quotidien : présence -> morceaux -----
+  // Les secondes comptent seulement quand le score lui-même est crédité (page visible, active, anti-AFK validé) :
+  // TMEvt.onSecond est appelé depuis creditSeconds(). 300 secondes de présence pendant l'événement = 1 morceau.
+  var evSec = 0, evKey = '', evBusy = false, evRetryAt = 0, evSaveAt = 0, evToastTimer = null;
+  function evStore(){ return 'tm_ev_' + user.uid; }
+  function evLoadSec(key){
+    evKey = key; evSec = 0;
+    try {
+      var o = JSON.parse(localStorage.getItem(evStore()) || 'null');
+      if (o && o.k === key && o.s > 0) evSec = Math.min(o.s, EV_MAX * EV_BLOCK);
+    } catch(e) {}
   }
-  function lootReset(){
-    var b = $('lootBox');
-    lootClicks = 0; lootBusy = false; lootLast = null;
-    b.className = 'loot-box';
-    Array.prototype.slice.call(b.querySelectorAll('.spark')).forEach(function(s){ s.remove(); });
-    lootSetProgress(0);
-    b.hidden = false; $('lootProg').hidden = false; $('lootReveal').hidden = true;
-    $('lootTitle').textContent = 'Clique pour ouvrir !';
+  function evSave(force){
+    var now = Date.now();
+    if (!force && now - evSaveAt < 10000) return;
+    evSaveAt = now;
+    try { localStorage.setItem(evStore(), JSON.stringify({ k: evKey, s: evSec })); } catch(e) {}
+  }
+  function evToast(msg){
+    $('evToastT').textContent = msg;
+    $('evToast').classList.add('show');
+    clearTimeout(evToastTimer);
+    evToastTimer = setTimeout(function(){ $('evToast').classList.remove('show'); }, 4500);
+  }
+  TMEvt.onSecond = function(n){
+    if (!user || !cosReady) return;
+    var now = Date.now(), s = TMEvt.state(now);
+    // Pendant l'événement (+ 20 s de grâce pour pouvoir atteindre la 12e tranche)
+    if (now >= s.ev.start && now < s.ev.end + 20000){
+      if (evKey !== s.ev.key) evLoadSec(s.ev.key);
+      evSec = Math.min(EV_MAX * EV_BLOCK, evSec + n);
+      evSave(false);
+    }
+    evClaim();
+  };
+  async function evClaim(){
+    if (evBusy || !user || !cosReady || Date.now() < evRetryAt) return;
+    var now = Date.now(), key = TMEvt.dayKey(now);
+    if (evKey !== key) evLoadSec(key);
+    var claimed = cosToday(), due = Math.min(EV_MAX, Math.floor(evSec / EV_BLOCK));
+    if (due <= claimed) return;
+    if (cosEvAt && now - cosEvAt < (EV_BLOCK - 5) * 1000) return; // 5 min entre deux gains (règles : 290 s)
+    evBusy = true;
+    var u = user, n = claimed + 1;
+    try {
+      if (cosExists) await updateDoc(doc(db, 'cosmetics', u.uid), { pieces: cosPieces + 1, evAt: serverTimestamp(), evN: n });
+      else await setDoc(doc(db, 'cosmetics', u.uid), { owned: [], equipped: null, pieces: 1, evAt: serverTimestamp(), evN: 1 });
+      if (user === u){
+        cosExists = true; cosPieces += 1; cosEvN = n; cosEvAt = Date.now();
+        evSave(true);
+        evToast('+1 morceau de papier-peint (' + n + '/' + EV_MAX + ')');
+        cosUi();
+      }
+    } catch(e) {
+      evRetryAt = Date.now() + 30000; // refusé (horloge décalée, autre onglet…) : on relit le serveur puis on réessaie
+      cosLoad();
+    }
+    evBusy = false;
+  }
+  setInterval(evClaim, 5000); // rattrape un gain en attente (ex. après la fin de l'événement)
+  addEventListener('pagehide', function(){ if (user && evKey) evSave(true); });
+
+  // ----- Achat + ouverture d'une lootbox : animation façon caisse CS2 -----
+  // Une bande de 60 cartes défile sous un repère central, ralentit, puis s'arrête sur le papier-peint gagné.
+  // Le résultat est tiré et enregistré AVANT l'animation (comme dans CS2, elle ne fait que le révéler).
+  // Phase 1 : CS_CLICKS clics sur la lootbox (rien n'est dépensé avant le dernier clic). Phase 2 : la bande défile.
+  var CS_N = 60, CS_W = 50, CS_GAP = 8, csCW = 160, csCH = 150, CS_CLICKS = 7, csClicks = 0;
+  var csState = 'idle'; // idle | ready (clics) | buying | rolling (ouverture + défilement) | done
+  var csWinner = null, csTimer = null, csRaf = 0, csLast = -1;
+
+  function csLayout(){
+    var narrow = innerWidth < 640;
+    csCW = narrow ? 118 : 160; csCH = narrow ? 118 : 150;
+    var f = $('csFrame');
+    f.style.setProperty('--cw', csCW + 'px'); f.style.setProperty('--ch', csCH + 'px');
+  }
+  function csCard(id){
+    var c = document.createElement('div');
+    c.className = 'cs-card';
+    c.style.setProperty('--c', COS_COLORS[id - 1]);
+    var nm = document.createElement('div');
+    nm.className = 'nm'; nm.textContent = COS_NAMES[id - 1];
+    c.append(wpEl(id), nm);
+    return c;
+  }
+  function csStartX(){ return Math.round($('csView').clientWidth / 2 - (4 * (csCW + CS_GAP) + csCW / 2)); }
+  function csBuild(){
+    var strip = $('csStrip'), prev = 0;
+    strip.className = 'cs-strip';
+    strip.style.transform = 'translateX(' + csStartX() + 'px)';
+    strip.replaceChildren();
+    for (var i = 0; i < CS_N; i++){
+      var id;
+      do { id = 1 + randInt(COS_N); } while (id === prev);
+      prev = id;
+      strip.appendChild(csCard(id));
+    }
+  }
+  function csLoop(){
+    var strip = $('csStrip'), x = 0;
+    try { x = new DOMMatrixReadOnly(getComputedStyle(strip).transform).m41; } catch(e) {}
+    var idx = Math.floor(($('csView').clientWidth / 2 - x) / (csCW + CS_GAP));
+    if (idx !== csLast){
+      var cards = strip.children;
+      if (cards[csLast]) cards[csLast].classList.remove('hot');
+      if (cards[idx]) cards[idx].classList.add('hot');
+      csLast = idx;
+      var m = $('csMarker'); m.classList.remove('tick'); void m.offsetWidth; m.classList.add('tick');
+    }
+    if (csState === 'rolling') csRaf = requestAnimationFrame(csLoop);
+  }
+  function csRoll(){
+    var strip = $('csStrip'), step = csCW + CS_GAP;
+    var off = (Math.random() * 2 - 1) * csCW * 0.36; // on s'arrête à un endroit au hasard sur la carte gagnante
+    var endX = Math.round($('csView').clientWidth / 2 - (CS_W * step + csCW / 2) + off);
+    var dur = reducedMotion ? 1500 : 7000 + Math.round(Math.random() * 700);
+    strip.style.setProperty('--dur', dur + 'ms');
+    void strip.offsetWidth;
+    strip.classList.add('go');
+    strip.style.transform = 'translateX(' + endX + 'px)';
+    csLast = -1;
+    csRaf = requestAnimationFrame(csLoop);
+    csTimer = setTimeout(csLanded, dur + 250);
+  }
+  function csLanded(){
+    cancelAnimationFrame(csRaf);
+    csState = 'done';
+    var cards = $('csStrip').children, id = csWinner;
+    for (var i = 0; i < cards.length; i++){
+      cards[i].classList.remove('hot');
+      cards[i].classList.add(i === CS_W ? 'win' : 'dim');
+    }
+    var burst = $('csBurst'), cols = ['#ffd166', '#ff5a64', '#7ae0ff', '#b28dff', '#ffffff', COS_COLORS[id - 1]];
+    burst.replaceChildren();
+    for (var k = 0; k < 34; k++){
+      var s = document.createElement('span'), ang = Math.random() * Math.PI * 2, dist = 110 + Math.random() * 220;
+      s.className = 'spark';
+      s.style.setProperty('--dx', Math.round(Math.cos(ang) * dist) + 'px');
+      s.style.setProperty('--dy', Math.round(Math.sin(ang) * dist * 0.7) + 'px');
+      s.style.background = cols[k % cols.length];
+      s.style.animationDelay = (Math.random() * .12).toFixed(2) + 's';
+      burst.appendChild(s);
+    }
+    $('lootTitle').textContent = 'Félicitations !';
+    $('csSub').textContent = '';
+    var won = $('csWon');
+    won.textContent = COS_NAMES[id - 1];
+    won.style.color = COS_COLORS[id - 1];
+    var eq = $('lootEquip');
+    eq.textContent = 'Équiper'; eq.disabled = false;
+    $('lootAgain').hidden = !cosCanBuy();
+    $('csResult').hidden = false;
+    $('lootClose').disabled = false;
+    cosDot();
+  }
+  function csSetProgress(n){
+    $('csCrate').style.setProperty('--p', n / CS_CLICKS);
+    $('csProgFill').style.width = Math.round(n / CS_CLICKS * 100) + '%';
+  }
+  function csCrateReset(){
+    var c = $('csCrate');
+    csClicks = 0;
+    c.className = 'cs-crate';
+    Array.prototype.slice.call(c.querySelectorAll('.spark')).forEach(function(s){ s.remove(); });
+    csSetProgress(0);
+    $('csCrateWrap').hidden = false;
+    var f = $('csFrame');
+    f.hidden = true; f.classList.remove('enter');
   }
   function openLoot(){
-    if (!user || !cosReady || cosAvail() < 1) return;
-    lootReset();
+    if (!cosCanBuy()) return;
+    clearTimeout(csTimer); cancelAnimationFrame(csRaf);
+    csLayout();
+    csState = 'ready'; csWinner = null; csLast = -1;
+    $('csStrip').replaceChildren();
+    $('csBurst').replaceChildren();
+    $('csResult').hidden = true;
+    csCrateReset();
+    $('lootClose').disabled = false;
+    $('lootTitle').textContent = 'Lootbox papier-peint';
+    $('csSub').textContent = 'Clique ' + CS_CLICKS + ' fois sur la lootbox pour l\'ouvrir (' + LOOT_PRICE + ' morceaux dépensés à l\'ouverture). '
+      + (cosOwned.length
+        ? 'Tu obtiendras un papier-peint que tu n\'as pas encore (' + (COS_N - cosOwned.length) + ' possibles).'
+        : 'Elle contient les ' + COS_N + ' papiers-peints.');
     $('lootOverlay').classList.add('open');
-    $('lootBox').focus();
+    $('csCrate').focus();
   }
-  function closeLoot(){
-    if (lootBusy) return;
-    $('lootOverlay').classList.remove('open');
-    cosDot();
-    if (cosMenuOpen()) cosRender();
+  // Un clic sur la lootbox : elle tremble et brille de plus en plus. Au dernier clic, l'achat est enregistré puis le coffre s'ouvre.
+  function csHit(){
+    if (csState !== 'ready' || !cosCanBuy()) return;
+    csClicks++;
+    csSetProgress(csClicks);
+    var c = $('csCrate');
+    c.classList.remove('hit'); void c.offsetWidth; c.classList.add('hit');
+    if (csClicks >= CS_CLICKS){ csStart(); return; }
+    $('lootTitle').textContent = csClicks >= CS_CLICKS - 2 ? 'Encore un peu !' : 'Continue !';
   }
-  function lootHit(){
-    if (lootBusy) return;
-    lootClicks++;
-    var b = $('lootBox');
-    lootSetProgress(lootClicks / LOOT_CLICKS);
-    b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit');
-    if (lootClicks >= LOOT_CLICKS){ lootFinish(); return; }
-    $('lootTitle').textContent = lootClicks >= LOOT_CLICKS - 2 ? 'Encore un peu !' : 'Continue !';
-  }
-  function randInt(n){
-    var a = new Uint32Array(1);
-    crypto.getRandomValues(a);
-    return a[0] % n;
-  }
-  async function lootFinish(){
-    lootBusy = true;
-    $('lootTitle').textContent = '…';
-    var u = user, pool = [];
-    for (var i = 1; i <= COS_N; i++) if (cosOwned.indexOf(i) === -1) pool.push(i);
-    if (!u || !pool.length){ lootBusy = false; closeLoot(); return; }
-    var id = pool[randInt(pool.length)];
-    try {
-      await setDoc(doc(db, 'cosmetics', u.uid), { owned: cosOwned.concat([id]), equipped: cosEquipped });
-    } catch(e) {
-      lootBusy = false;
-      lootClicks = LOOT_CLICKS - 1;
-      lootSetProgress(lootClicks / LOOT_CLICKS);
-      $('lootTitle').textContent = "Échec de l'ouverture : clique pour réessayer.";
-      return;
-    }
-    if (user !== u) return;
-    cosOwned.push(id);
-    lootLast = id;
-    // Explosion : couvercle projeté, rayons de lumière et étincelles
-    var b = $('lootBox'), cols = ['#ffd166', '#ff5a64', '#7ae0ff', '#b28dff', '#ffffff'];
-    b.classList.remove('hit');
-    b.classList.add('open');
-    for (var k = 0; k < 28; k++){
-      var s = document.createElement('span'), ang = Math.random() * Math.PI * 2, dist = 90 + Math.random() * 130;
+  // Le coffre s'ouvre : il grossit en s'effaçant, rayons de lumière et étincelles, puis la bande apparaît et défile.
+  function csExplode(done){
+    var c = $('csCrate'), cols = ['#ffd166', '#ff5a64', '#7ae0ff', '#b28dff', '#ffffff'];
+    c.classList.remove('hit');
+    c.classList.add('open');
+    for (var k = 0; k < 30; k++){
+      var s = document.createElement('span'), ang = Math.random() * Math.PI * 2, dist = 90 + Math.random() * 150;
       s.className = 'spark';
       s.style.setProperty('--dx', Math.round(Math.cos(ang) * dist) + 'px');
       s.style.setProperty('--dy', Math.round(Math.sin(ang) * dist) + 'px');
       s.style.background = cols[k % cols.length];
       s.style.animationDelay = (Math.random() * .15).toFixed(2) + 's';
-      b.appendChild(s);
+      c.appendChild(s);
     }
-    $('lootTitle').textContent = 'Félicitations !';
-    setTimeout(function(){ if (user === u && lootOpen()) lootReveal(id); else lootBusy = false; }, 1100);
+    setTimeout(done, reducedMotion ? 200 : 1000);
   }
-  function lootReveal(id){
-    $('lootBox').hidden = true; $('lootProg').hidden = true;
-    var card = $('lootCard'), nm = document.createElement('div');
-    nm.className = 'nm'; nm.textContent = COS_NAMES[id - 1];
-    card.replaceChildren(wpEl(id), nm);
-    $('lootTitle').textContent = '';
-    var eq = $('lootEquip');
-    eq.textContent = 'Équiper'; eq.disabled = false;
-    $('lootNext').textContent = cosAvail() > 0 ? 'Ouvrir la suivante' : 'Continuer';
-    $('lootReveal').hidden = false;
-    lootBusy = false;
-    cosDot();
+  function csShowRoulette(){
+    $('csCrateWrap').hidden = true;
+    var f = $('csFrame');
+    f.hidden = false;
+    f.classList.remove('enter'); void f.offsetWidth; f.classList.add('enter');
+    csLayout();
+    csBuild(); // le cadre est maintenant visible : sa largeur est connue
+    var strip = $('csStrip');
+    strip.replaceChild(csCard(csWinner), strip.children[CS_W]);
+    $('lootTitle').textContent = 'Bonne chance…';
+    csRoll();
+  }
+  function closeLoot(){
+    if (csState === 'buying' || csState === 'rolling') return;
+    csState = 'idle';
+    $('lootOverlay').classList.remove('open');
+    cosUi();
+  }
+  async function csStart(){
+    if (csState !== 'ready' || !cosCanBuy()) return;
+    csState = 'buying';
+    $('lootClose').disabled = true;
+    $('lootTitle').textContent = 'Ouverture…';
+    $('csSub').textContent = '';
+    var u = user, pool = [];
+    for (var i = 1; i <= COS_N; i++) if (cosOwned.indexOf(i) === -1) pool.push(i);
+    var id = pool[randInt(pool.length)];
+    try {
+      await updateDoc(doc(db, 'cosmetics', u.uid), { owned: cosOwned.concat([id]), pieces: cosPieces - LOOT_PRICE });
+    } catch(e) {
+      csState = 'ready';
+      csClicks = CS_CLICKS - 1; csSetProgress(csClicks); // un dernier clic suffit pour réessayer
+      $('lootClose').disabled = false;
+      $('lootTitle').textContent = 'Lootbox papier-peint';
+      $('csSub').textContent = "L'ouverture a échoué : tes morceaux n'ont pas été dépensés. Clique pour réessayer.";
+      cosLoad();
+      return;
+    }
+    if (user !== u) return;
+    // Le résultat est enregistré avant l'animation : elle ne fait que le révéler.
+    cosOwned.push(id); cosPieces -= LOOT_PRICE; csWinner = id;
+    csState = 'rolling';
+    csExplode(csShowRoulette);
   }
 
-  $('cosLootBtn').addEventListener('click', openLoot);
-  $('lootBox').addEventListener('click', lootHit);
-  $('lootBox').addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); lootHit(); } });
+  $('cosBuy').addEventListener('click', openLoot);
+  $('csCrate').addEventListener('click', csHit);
+  $('csCrate').addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); csHit(); } });
   $('lootClose').addEventListener('click', closeLoot);
+  $('lootAgain').addEventListener('click', openLoot);
+  $('lootNext').addEventListener('click', closeLoot);
   $('lootEquip').addEventListener('click', async function(){
-    var id = lootLast, btn = this;
+    var id = csWinner, btn = this;
     if (id === null) return;
     btn.disabled = true;
     await cosEquip(id);
     if (cosEquipped === id) btn.textContent = 'Équipé ✓'; else btn.disabled = false;
   });
-  $('lootNext').addEventListener('click', function(){
-    if (cosAvail() > 0) lootReset(); else closeLoot();
-  });
   document.addEventListener('keydown', function(e){
     if (e.key !== 'Escape') return;
-    if (lootOpen()) closeLoot(); else cosClose();
+    if (lootIsOpen()) closeLoot(); else cosClose();
+  });
+  addEventListener('resize', function(){
+    if (csState === 'ready') csLayout();
   });
 
   // ---------- Chat en direct ----------
