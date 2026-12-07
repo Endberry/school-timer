@@ -2296,7 +2296,18 @@
         // L'admin ne dépense aucun morceau. Crée aussi son document cosmétique
         // s'il n'existe pas encore (collection et portefeuille initialisés).
         if (cosExists) {
-          await updateDoc(cosmeticsRef, { owned: nextOwned });
+          // Normalise aussi les anciens documents qui n'avaient pas encore
+          // tous les champs du portefeuille. Les valeurs existantes sont conservées.
+          var adminPatch = {
+            owned: nextOwned,
+            equipped: cosEquipped,
+            pieces: cosPieces,
+            evN: cosEvN
+          };
+          // Ne touche pas à l'horodatage s'il existe déjà : Firestore le conserve.
+          // Un ancien document sans horodatage reçoit simplement null.
+          if (!cosEvAt) adminPatch.evAt = null;
+          await updateDoc(cosmeticsRef, adminPatch);
         } else {
           await setDoc(cosmeticsRef, {
             owned: nextOwned, equipped: null, pieces: 0, evAt: null, evN: 0
@@ -2310,7 +2321,8 @@
       csClicks = CS_CLICKS - 1; csSetProgress(csClicks); // un dernier clic suffit pour réessayer
       $('lootClose').disabled = false;
       $('lootTitle').textContent = 'Lootbox papier-peint';
-      $('csSub').textContent = "L'ouverture a échoué : tes morceaux n'ont pas été dépensés. Clique pour réessayer.";
+      var reason = e && e.code ? ' (' + e.code + ')' : '';
+      $('csSub').textContent = "L'ouverture n'a pas pu être enregistrée" + reason + ". Aucun morceau n'a été dépensé. Clique encore une fois pour réessayer.";
       cosLoad();
       return;
     }
