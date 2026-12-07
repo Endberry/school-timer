@@ -922,7 +922,7 @@
             <div class="cw-sub" id="cosPieceSub"></div>
           </div>
         </div>
-        <button class="pill cos-buy" id="cosBuy" type="button" disabled><span class="ic ic-loot" aria-hidden="true"></span>Acheter une lootbox · 35 <span class="ic ic-piece" aria-hidden="true"></span></button>
+        <button class="pill cos-buy" id="cosBuy" type="button" disabled><span class="ic ic-loot" aria-hidden="true"></span><span id="cosBuyLabel">Acheter une lootbox · 35</span><span class="ic ic-piece" aria-hidden="true"></span></button>
         <div class="cos-event" id="cosEvent"></div>
       </div>
 
@@ -1885,7 +1885,7 @@
   }
   function cosMenuOpen(){ return $('cosOverlay').classList.contains('open'); }
   function lootIsOpen(){ return $('lootOverlay').classList.contains('open'); }
-  function cosCanBuy(){ return !!user && cosReady && cosPieces >= LOOT_PRICE && cosOwned.length < COS_N; }
+  function cosCanBuy(){ return !!user && cosReady && (isAdmin() || cosPieces >= LOOT_PRICE) && cosOwned.length < COS_N; }
   // Nombre de morceaux déjà gagnés aujourd'hui (jour de Toronto, comme l'événement)
   function cosToday(){ return cosEvAt && TMEvt.dayKey(cosEvAt) === TMEvt.dayKey(Date.now()) ? cosEvN : 0; }
 
@@ -1905,10 +1905,13 @@
     if (!user) t = 'Connecte-toi avec Google pour gagner des morceaux.';
     else if (!cosReady) t = 'Chargement…';
     else if (cosOwned.length >= COS_N) t = 'Collection complète : tu as les ' + COS_N + ' papiers-peints !';
+    else if (isAdmin()) t = 'Accès admin : lootboxes gratuites et illimitées jusqu’à compléter la collection.';
     else if (cosPieces >= LOOT_PRICE) t = 'Tu peux acheter une lootbox !';
     else t = 'Encore ' + (LOOT_PRICE - cosPieces) + ' morceau' + (LOOT_PRICE - cosPieces > 1 ? 'x' : '') + ' avant ta prochaine lootbox.';
     $('cosPieceSub').textContent = t;
     $('cosBuy').disabled = !cosCanBuy();
+    $('cosBuyLabel').textContent = isAdmin() ? 'Ouvrir gratuitement' : 'Acheter une lootbox · 35';
+    $('cosBuy').querySelector('.ic-piece').hidden = isAdmin();
   }
   function cosEventInfo(){
     var el = $('cosEvent'), s = TMEvt.state(Date.now()), html;
@@ -2225,7 +2228,8 @@
     csCrateReset();
     $('lootClose').disabled = false;
     $('lootTitle').textContent = 'Lootbox papier-peint';
-    $('csSub').textContent = 'Clique ' + CS_CLICKS + ' fois sur la lootbox pour l\'ouvrir (' + LOOT_PRICE + ' morceaux dépensés à l\'ouverture). '
+    $('csSub').textContent = 'Clique ' + CS_CLICKS + ' fois sur la lootbox pour l\'ouvrir ('
+      + (isAdmin() ? 'gratuitement, privilège admin). ' : LOOT_PRICE + ' morceaux dépensés à l\'ouverture). ')
       + (cosOwned.length
         ? 'Tu obtiendras un papier-peint que tu n\'as pas encore (' + (COS_N - cosOwned.length) + ' possibles).'
         : 'Elle contient les ' + COS_N + ' papiers-peints.');
@@ -2286,7 +2290,21 @@
     for (var i = 1; i <= COS_N; i++) if (cosOwned.indexOf(i) === -1) pool.push(i);
     var id = pool[randInt(pool.length)];
     try {
-      await updateDoc(doc(db, 'cosmetics', u.uid), { owned: cosOwned.concat([id]), pieces: cosPieces - LOOT_PRICE });
+      var cosmeticsRef = doc(db, 'cosmetics', u.uid);
+      var nextOwned = cosOwned.concat([id]);
+      if (isAdmin()) {
+        // L'admin ne dépense aucun morceau. Crée aussi son document cosmétique
+        // s'il n'existe pas encore (collection et portefeuille initialisés).
+        if (cosExists) {
+          await updateDoc(cosmeticsRef, { owned: nextOwned });
+        } else {
+          await setDoc(cosmeticsRef, {
+            owned: nextOwned, equipped: null, pieces: 0, evAt: null, evN: 0
+          });
+        }
+      } else {
+        await updateDoc(cosmeticsRef, { owned: nextOwned, pieces: cosPieces - LOOT_PRICE });
+      }
     } catch(e) {
       csState = 'ready';
       csClicks = CS_CLICKS - 1; csSetProgress(csClicks); // un dernier clic suffit pour réessayer
@@ -2298,7 +2316,8 @@
     }
     if (user !== u) return;
     // Le résultat est enregistré avant l'animation : elle ne fait que le révéler.
-    cosOwned.push(id); cosPieces -= LOOT_PRICE; csWinner = id;
+    cosOwned.push(id); if (!isAdmin()) cosPieces -= LOOT_PRICE;
+    cosExists = true; csWinner = id;
     csState = 'rolling';
     csExplode(csShowRoulette);
   }
