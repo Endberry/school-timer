@@ -801,6 +801,53 @@
   @keyframes csTick{0%{box-shadow:0 0 28px 8px rgba(255,225,130,1);}100%{box-shadow:0 0 14px 2px rgba(255,190,50,.75);}}
   @keyframes lootSpark{0%{translate:0 0;scale:1;opacity:1;}100%{translate:var(--dx) var(--dy);scale:0;opacity:0;}}
   @keyframes lootIn{from{opacity:0;scale:.3;translate:0 40px;}to{opacity:1;scale:1;translate:0 0;}}
+
+  /* ---------- Roue du jour ---------- */
+  /* Bouton dans le coin supérieur droit, à gauche du logo */
+  .wheel-button{top:24px;bottom:auto;right:76px;}
+  .wh-ic{position:relative;display:block;width:24px;height:24px;border-radius:50%;border:2px solid var(--ink);background:conic-gradient(#ffd166 0 60deg,#7ae0ff 0 120deg,#ff5a64 0 180deg,#b28dff 0 240deg,#3a3f55 0 300deg,#7ae0ff 0);}
+  .wh-ic::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:var(--ink);}
+  .wheel-button.has-new .chat-dot{display:block;animation:chatDotPulse 1.6s ease-out 3;}
+  .wheel-button.has-new .wh-ic{animation:whHint 2.6s ease-in-out infinite;}
+  @keyframes whHint{0%,64%,100%{rotate:0deg;}76%{rotate:200deg;}88%{rotate:170deg;}96%{rotate:180deg;}}
+  @media (max-width:720px){ .auth-bar{max-width:calc(100% - 140px);} }
+  #wheelOverlay{z-index:240;background:radial-gradient(ellipse at 50% 30%,#1d2340 0,#090b11 72%);overflow-y:auto;}
+  #wheelClose{color:#fff;position:fixed;top:16px;right:16px;width:40px;height:40px;font-size:30px;z-index:5;}
+  #wheelClose:disabled{opacity:.25;cursor:default;}
+  .wh-stage{margin:auto;display:flex;flex-direction:column;align-items:center;gap:20px;padding:28px 16px;color:#fff;max-width:100%;}
+  .wh-title{font:800 26px 'Manrope',sans-serif;letter-spacing:.02em;}
+  .wh-sub{font:700 13px/1.5 'Manrope',sans-serif;color:#aab0c8;max-width:420px;min-height:1.5em;margin-top:-10px;}
+  .wh-box{position:relative;width:min(360px,calc(100vw - 72px));aspect-ratio:1;margin:22px 0 6px;}
+  .wh-wheel{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 16px #262c45,0 0 0 20px #ffd166,0 18px 60px rgba(0,0,0,.6),0 0 90px rgba(255,209,102,.18);will-change:transform;}
+  .wh-wheel svg{display:block;width:100%;height:100%;}
+  .wh-seg{transition:filter .35s;}
+  .wh-box.done .wh-seg{filter:brightness(.42) saturate(.6);}
+  .wh-box.done .wh-seg.win{filter:none;animation:whWin .6s ease-in-out 6 alternate;}
+  @keyframes whWin{to{filter:brightness(1.35) saturate(1.2);}}
+  .wh-bulbs{position:absolute;inset:-8px;pointer-events:none;z-index:1;}
+  .wh-bulbs i{position:absolute;width:8px;height:8px;margin:-4px;border-radius:50%;background:#fff6d8;box-shadow:0 0 8px 2px rgba(255,209,102,.85);}
+  .wh-box.spinning .wh-bulbs i{animation:whBulb .42s steps(1) infinite;}
+  .wh-box.spinning .wh-bulbs i:nth-child(odd){animation-delay:-.21s;}
+  .wh-box.done .wh-bulbs i{animation:whBulb .9s steps(1) infinite;}
+  .wh-box.done .wh-bulbs i:nth-child(odd){animation-delay:-.45s;}
+  @keyframes whBulb{50%{background:#5a4a1a;box-shadow:none;}}
+  .wh-pointer{position:absolute;left:50%;top:-30px;width:36px;height:46px;margin-left:-18px;z-index:3;transform-origin:50% 12px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.55));}
+  .wh-pointer.tick{animation:whTick .16s ease-out;}
+  @keyframes whTick{30%{rotate:-24deg;}100%{rotate:0deg;}}
+  .wh-hub{position:absolute;left:50%;top:50%;width:28%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;border:4px solid #ffd166;background:radial-gradient(circle at 35% 30%,#3d4670,#151a2e);color:#fff;font:800 clamp(12px,3.6vw,16px)/1.15 'Manrope',sans-serif;letter-spacing:.06em;white-space:pre-line;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.55);z-index:2;transition:scale .15s;}
+  .wh-hub:not(:disabled):hover{scale:1.07;}
+  .wh-hub:focus-visible{outline:3px solid #7ae0ff;outline-offset:3px;}
+  .wh-hub:disabled{cursor:default;color:#9aa1bd;font-size:clamp(9px,2.6vw,11px);letter-spacing:.04em;}
+  .wh-hub.ready{animation:whHub 1.6s ease-in-out infinite;}
+  @keyframes whHub{50%{box-shadow:0 0 0 9px rgba(255,209,102,.28),0 4px 18px rgba(0,0,0,.55);}}
+  .wh-burst{position:absolute;left:50%;top:50%;width:0;height:0;z-index:4;pointer-events:none;}
+  .wh-result{min-height:92px;display:flex;flex-direction:column;align-items:center;gap:12px;}
+  .wh-result[hidden]{display:none;}
+  .wh-won{font:800 24px 'Manrope',sans-serif;animation:lootIn .5s cubic-bezier(.2,1.5,.4,1);}
+  .wh-won.nothing{color:#aab0c8;}
+  .wh-won.loot{color:#ffd166;font-size:30px;text-shadow:0 0 20px rgba(255,209,102,.75);}
+  .wh-odds{font:700 11px/1.6 'Manrope',sans-serif;color:#7d84a3;max-width:440px;}
+  @media (prefers-reduced-motion: reduce){ .wheel-button .wh-ic,.wh-box *,.wh-pointer,.wh-hub,.wh-won{animation:none !important;} }
 </style>
 </head>
 <body>
@@ -875,6 +922,8 @@
 
   <button class="info-button cos-button" id="cosBtn" aria-label="Cosmétiques" type="button"><span class="ic ic-menu cos-ic" aria-hidden="true"></span><span class="chat-dot" aria-hidden="true"></span></button>
 
+  <button class="info-button wheel-button" id="wheelBtn" aria-label="Roue du jour" title="Roue du jour" type="button"><span class="wh-ic" aria-hidden="true"></span><span class="chat-dot" aria-hidden="true"></span></button>
+
   <button class="ev-badge" id="evBadge" type="button" aria-label="Événement du jour : ouvrir les cosmétiques"><span class="ev-dot" aria-hidden="true"></span><span><span class="ev-t" id="evT">Événement</span><span class="ev-s" id="evS"></span></span></button>
   <div class="ev-toast" id="evToast" role="status" aria-live="polite"><span class="ic ic-piece" aria-hidden="true"></span><span id="evToastT"></span></div>
 
@@ -913,7 +962,7 @@
 
       <!-- Onglet 1 : explications, morceaux, achat de lootbox, événement -->
       <div class="cos-panel" id="cosPanelShop" role="tabpanel" aria-labelledby="cosTabShop">
-        <p class="cos-desc">Gagne des morceaux de papier-peint en participant à l'événement quotidien, puis échange-les contre des lootboxes. Ton papier-peint s'affiche derrière tes messages dans le chat.</p>
+        <p class="cos-desc">Gagne des morceaux de papier-peint en participant à l'événement quotidien et en tournant la roue du jour, puis échange-les contre des lootboxes. Ton papier-peint s'affiche derrière tes messages dans le chat.</p>
         <div class="cos-wallet">
           <span class="ic ic-piece" aria-hidden="true"></span>
           <div class="cw-main">
@@ -965,6 +1014,30 @@
           <button class="pill" id="lootNext" type="button">Continuer</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="wheelOverlay" role="dialog" aria-modal="true" aria-labelledby="whTitle">
+    <button class="info-popup-close" id="wheelClose" aria-label="Fermer" type="button">&times;</button>
+    <div class="wh-stage">
+      <div class="wh-title" id="whTitle">Roue du jour</div>
+      <div class="wh-sub" id="whSub"></div>
+      <div class="wh-box" id="whBox">
+        <svg class="wh-pointer" id="whPointer" viewBox="0 0 36 46" aria-hidden="true"><path d="M18 44 L5 17 A14 14 0 1 1 31 17 Z" fill="#ff5a64" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><circle cx="18" cy="12" r="4.5" fill="#fff"/></svg>
+        <div class="wh-bulbs" id="whBulbs" aria-hidden="true"></div>
+        <div class="wh-wheel" id="whWheel" aria-hidden="true"></div>
+        <button class="wh-hub" id="whSpin" type="button">TOURNER</button>
+        <div class="wh-burst" id="whBurst"></div>
+      </div>
+      <div class="wh-result" id="whResult" aria-live="polite" hidden>
+        <div class="wh-won" id="whWon"></div>
+        <div class="cs-btns">
+          <button class="pill main" id="whGift" type="button" hidden>Ouvrir la lootbox</button>
+          <button class="pill" id="whCos" type="button">Voir mes morceaux</button>
+          <button class="pill" id="whOk" type="button">Fermer</button>
+        </div>
+      </div>
+      <div class="wh-odds">Chances à chaque tour : 1 morceau 85&nbsp;% · 3 morceaux 4,9&nbsp;% · lootbox gratuite 0,1&nbsp;% · rien 10&nbsp;%.<br>Un tour par jour, nouveau tour chaque jour à minuit.</div>
     </div>
   </div>
 
@@ -1869,6 +1942,7 @@
   var COS_COLORS = ['#3cffa0','#4facfe','#c04bff','#ff8ae2','#9fc3ea','#cfe6ff','#38e86a','#ff3d94','#ff7a00','#9d4edd','#ffc371','#ff6a88','#1e90ff','#ff4500','#aac4ff','#00f0ff','#b9c7ff','#b28dff','#ff6ec8','#ff8fb1','#feca57','#00ff6e','#ffd36e','#ffeb5a','#ffd93d','#7affc8','#e8a65c','#ffa726','#be185d','#00f5a0'];
   var cosOwned = [], cosEquipped = null, cosReady = false, cosExists = false;
   var cosPieces = 0, cosEvN = 0, cosEvAt = 0; // cosEvAt : dernier gain (ms, horloge du serveur)
+  var cosWDay = 0; // dernier jour où la roue du jour a été tournée (voir whDay)
   var reducedMotion = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   function wpEl(id){
@@ -1895,6 +1969,7 @@
     $('cosTabShop').classList.toggle('has-new', on); // pastille sur l'onglet Boutique quand une lootbox est achetable
     $('cosBtn').setAttribute('aria-label', on ? 'Cosmétiques (tu peux acheter une lootbox)' : 'Cosmétiques');
     TMEvt.progress = function(){ return user && cosReady ? ' · ' + cosToday() + '/' + EV_MAX : ''; };
+    whDot();
   }
 
   // ----- Menu : portefeuille, événement, collection -----
@@ -1966,7 +2041,8 @@
 
   function cosReset(){
     cosOwned = []; cosEquipped = null; cosReady = false; cosExists = false;
-    cosPieces = 0; cosEvN = 0; cosEvAt = 0;
+    cosPieces = 0; cosEvN = 0; cosEvAt = 0; cosWDay = 0; csGift = null;
+    cancelAnimationFrame(whRaf); whState = 'idle'; $('wheelOverlay').classList.remove('open');
     evSec = 0; evKey = ''; evBusy = false; evRetryAt = 0;
     $('cosOverlay').classList.remove('open');
     csState = 'idle'; clearTimeout(csTimer); cancelAnimationFrame(csRaf);
@@ -1990,6 +2066,7 @@
         cosPieces = Number.isInteger(x.pieces) && x.pieces > 0 ? x.pieces : 0;
         cosEvN = Number.isInteger(x.evN) && x.evN > 0 ? x.evN : 0;
         cosEvAt = x.evAt && x.evAt.toMillis ? x.evAt.toMillis() : 0;
+        cosWDay = Number.isInteger(x.wDay) ? x.wDay : 0;
       }
       cosReady = true;
     } catch(e) {}
@@ -2117,6 +2194,8 @@
   var CS_N = 60, CS_W = 50, CS_GAP = 8, csCW = 160, csCH = 150, CS_CLICKS = 7, csClicks = 0;
   var csState = 'idle'; // idle | ready (clics) | buying | rolling (ouverture + défilement) | done
   var csWinner = null, csTimer = null, csRaf = 0, csLast = -1;
+  // Lootbox gratuite de la roue du jour : le papier-peint est déjà enregistré, l'ouverture ne fait que le révéler
+  var csGift = null;
 
   function csLayout(){
     var narrow = innerWidth < 640;
@@ -2217,8 +2296,9 @@
     var f = $('csFrame');
     f.hidden = true; f.classList.remove('enter');
   }
-  function openLoot(){
-    if (!cosCanBuy()) return;
+  function openLoot(gift){
+    csGift = Number.isInteger(gift) ? gift : null;
+    if (csGift === null && !cosCanBuy()) return;
     clearTimeout(csTimer); cancelAnimationFrame(csRaf);
     csLayout();
     csState = 'ready'; csWinner = null; csLast = -1;
@@ -2228,7 +2308,8 @@
     csCrateReset();
     $('lootClose').disabled = false;
     $('lootTitle').textContent = 'Lootbox papier-peint';
-    $('csSub').textContent = 'Clique ' + CS_CLICKS + ' fois sur la lootbox pour l\'ouvrir ('
+    if (csGift !== null) $('csSub').textContent = 'Lootbox gratuite gagnée à la roue du jour ! Clique ' + CS_CLICKS + ' fois dessus pour découvrir ton nouveau papier-peint.';
+    else $('csSub').textContent = 'Clique ' + CS_CLICKS + ' fois sur la lootbox pour l\'ouvrir ('
       + (isAdmin() ? 'gratuitement, privilège admin). ' : LOOT_PRICE + ' morceaux dépensés à l\'ouverture). ')
       + (cosOwned.length
         ? 'Tu obtiendras un papier-peint que tu n\'as pas encore (' + (COS_N - cosOwned.length) + ' possibles).'
@@ -2238,7 +2319,7 @@
   }
   // Un clic sur la lootbox : elle tremble et brille de plus en plus. Au dernier clic, l'achat est enregistré puis le coffre s'ouvre.
   function csHit(){
-    if (csState !== 'ready' || !cosCanBuy()) return;
+    if (csState !== 'ready' || (csGift === null && !cosCanBuy())) return;
     csClicks++;
     csSetProgress(csClicks);
     var c = $('csCrate');
@@ -2281,11 +2362,17 @@
     cosUi();
   }
   async function csStart(){
-    if (csState !== 'ready' || !cosCanBuy()) return;
+    if (csState !== 'ready' || (csGift === null && !cosCanBuy())) return;
     csState = 'buying';
     $('lootClose').disabled = true;
     $('lootTitle').textContent = 'Ouverture…';
     $('csSub').textContent = '';
+    if (csGift !== null){ // déjà enregistré par la roue du jour : rien à payer ni à écrire
+      csWinner = csGift; csGift = null;
+      csState = 'rolling';
+      csExplode(csShowRoulette);
+      return;
+    }
     var u = user, pool = [];
     for (var i = 1; i <= COS_N; i++) if (cosOwned.indexOf(i) === -1) pool.push(i);
     var id = pool[randInt(pool.length)];
@@ -2354,6 +2441,255 @@
   addEventListener('resize', function(){
     if (csState === 'ready') csLayout();
   });
+
+  // ---------- Roue du jour ----------
+  // Un tour par jour : 85 % → 1 morceau, 4,9 % → 3 morceaux, 0,1 % → lootbox gratuite, 10 % → rien.
+  // Le résultat du jour est fixé par SHA-256(uid + ':' + jour). firestore.rules refait exactement le même calcul
+  // et refuse tout autre gain : impossible de choisir son résultat ou de tourner deux fois le même jour.
+  // Jour = jour de Toronto à l'heure normale (UTC-5) : nouveau tour à minuit (1 h du matin à l'heure d'été).
+  var WH_OFF = 5 * 3600000, WH_DAY = 86400000;
+  var WH_SEGS = ['L', 1, 0, 1, 3, 1, 0, 1, 3, 1, 0, 1]; // 12 cases : L = lootbox, sinon nombre de morceaux
+  var WH_STEP = 360 / WH_SEGS.length;
+  var whState = 'idle', whAngle = 0, whRaf = 0, whBuilt = false, whLastRes = null;
+  function whDay(ms){ return Math.floor((ms - WH_OFF) / WH_DAY); }
+  function whCanSpin(){ return !!user && cosReady && cosWDay < whDay(Date.now()); }
+  function whIsOpen(){ return $('wheelOverlay').classList.contains('open'); }
+  function whMod(a, m){ return ((a % m) + m) % m; }
+  function whLeft(){
+    var ms = (whDay(Date.now()) + 1) * WH_DAY + WH_OFF - Date.now();
+    var h = Math.floor(ms / 3600000), m = Math.floor(ms % 3600000 / 60000);
+    return h + ' h ' + (m < 10 ? '0' : '') + m;
+  }
+  // Même tirage que les règles : les 4 premiers chiffres hexadécimaux du SHA-256 (0 à 65535)
+  async function whOutcome(uid, day){
+    var buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(uid + ':' + day));
+    var b = new Uint8Array(buf), v = b[0] * 256 + b[1];
+    return v < 0x199a ? 0 : v < 0xf333 ? 1 : v < 0xffbe ? 3 : 'L';
+  }
+
+  function whBuild(){
+    if (whBuilt) return;
+    whBuilt = true;
+    var NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), ones = 0;
+    function el(tag, attrs){ var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); return e; }
+    function xy(a, r){ a = a * Math.PI / 180; return [(r * Math.sin(a)).toFixed(2), (-r * Math.cos(a)).toFixed(2)]; }
+    svg.setAttribute('viewBox', '-100 -100 200 200');
+    WH_SEGS.forEach(function(s, i){
+      var a0 = i * WH_STEP, a1 = a0 + WH_STEP, p0 = xy(a0, 100), p1 = xy(a1, 100);
+      var col = s === 'L' ? '#ffd166' : s === 3 ? '#ff5a64' : s === 0 ? '#3a3f55' : (ones++ % 2 ? '#b28dff' : '#7ae0ff');
+      var g = el('g', { 'class': 'wh-seg' });
+      g.appendChild(el('path', { d: 'M0 0 L' + p0.join(' ') + ' A100 100 0 0 1 ' + p1.join(' ') + ' Z', fill: col, stroke: 'rgba(255,255,255,.55)', 'stroke-width': '.8' }));
+      var t = el('text', {
+        transform: 'rotate(' + (a0 + WH_STEP / 2 - 90) + ') translate(' + (s === 'L' ? 63 : 66) + ' 0)',
+        'text-anchor': 'middle', 'dominant-baseline': 'central',
+        fill: s === 0 || s === 3 ? '#fff' : '#1a1d2e',
+        'font-family': 'Manrope, sans-serif', 'font-weight': '800', 'font-size': s === 'L' ? '11' : s === 0 ? '13' : '17'
+      });
+      t.textContent = s === 'L' ? 'LOOTBOX' : s === 0 ? 'RIEN' : '+' + s;
+      g.appendChild(t);
+      svg.appendChild(g);
+    });
+    for (var i = 0; i < WH_SEGS.length; i++){
+      var p = xy(i * WH_STEP, 93);
+      svg.appendChild(el('circle', { cx: p[0], cy: p[1], r: '2.6', fill: '#fff', stroke: 'rgba(0,0,0,.25)', 'stroke-width': '.6' }));
+    }
+    svg.appendChild(el('circle', { r: '99', fill: 'none', stroke: 'rgba(0,0,0,.25)', 'stroke-width': '2' }));
+    $('whWheel').replaceChildren(svg);
+    var bulbs = $('whBulbs');
+    for (var k = 0; k < 24; k++){
+      var b = document.createElement('i'), a = k * 15 * Math.PI / 180;
+      b.style.left = (50 + 50 * Math.sin(a)) + '%';
+      b.style.top = (50 - 50 * Math.cos(a)) + '%';
+      bulbs.appendChild(b);
+    }
+  }
+  function whSet(a){ whAngle = a; $('whWheel').style.transform = 'rotate(' + a + 'deg)'; }
+  function whIdx(a){ return Math.floor(whMod(-a, 360) / WH_STEP); } // case sous le repère
+
+  function whDot(){
+    var on = whCanSpin();
+    $('wheelBtn').classList.toggle('has-new', on);
+    $('wheelBtn').setAttribute('aria-label', on ? 'Roue du jour (un tour disponible)' : 'Roue du jour');
+  }
+  function whRender(){
+    if (whState === 'spinning') return;
+    var hub = $('whSpin'), can = whCanSpin(), sub;
+    hub.disabled = !can;
+    hub.classList.toggle('ready', can);
+    if (!user){ hub.textContent = 'TOURNER'; sub = 'Connecte-toi avec Google pour tourner la roue.'; }
+    else if (!cosReady){ hub.textContent = '…'; sub = 'Chargement…'; }
+    else if (can){ hub.textContent = 'TOURNER'; sub = 'Ton tour du jour est disponible : clique au centre de la roue !'; }
+    else { hub.textContent = 'REVIENS\nDANS\n' + whLeft(); sub = 'Tu as déjà tourné la roue aujourd\'hui. Prochain tour dans ' + whLeft() + '.'; }
+    if (whState === 'idle') $('whSub').textContent = sub;
+  }
+  function openWheel(){
+    if (user && !cosReady) cosLoad();
+    whBuild();
+    if (whState !== 'spinning'){
+      whState = 'idle';
+      $('whBox').classList.remove('done', 'spinning');
+      $('whResult').hidden = true;
+      $('whBurst').replaceChildren();
+      $('whTitle').textContent = 'Roue du jour';
+    }
+    whRender();
+    $('wheelOverlay').classList.add('open');
+    $('whSpin').focus();
+  }
+  function closeWheel(){
+    if (whState === 'spinning') return;
+    whState = 'idle';
+    $('wheelOverlay').classList.remove('open');
+    cosUi();
+  }
+
+  // Enregistrement (transaction : lit le document du serveur, ajoute le gain, marque le jour comme joué)
+  function whSave(u, day, out){
+    var r = doc(db, 'cosmetics', u.uid);
+    return runTransaction(db, async function(tx){
+      var d = await tx.get(r), x = d.exists() ? d.data() : null;
+      if (x && Number.isInteger(x.wDay) && x.wDay >= day) throw { code: 'deja-tourne' };
+      var owned = x && Array.isArray(x.owned) ? x.owned.slice() : [];
+      var pieces = x && Number.isInteger(x.pieces) ? x.pieces : 0;
+      var add = out === 'L' ? 0 : out, gift = null;
+      if (out === 'L'){
+        var pool = [];
+        for (var i = 1; i <= COS_N; i++) if (owned.indexOf(i) === -1) pool.push(i);
+        if (pool.length){ gift = pool[randInt(pool.length)]; owned.push(gift); }
+        else add = LOOT_PRICE; // collection déjà complète : la lootbox vaut 35 morceaux
+      }
+      var data = {
+        owned: owned,
+        equipped: x && x.equipped !== undefined ? x.equipped : null,
+        pieces: pieces + add,
+        evAt: x && x.evAt ? x.evAt : null,
+        evN: x && Number.isInteger(x.evN) ? x.evN : 0,
+        wDay: day
+      };
+      tx.set(r, data);
+      return { gift: gift, add: add, data: data };
+    });
+  }
+
+  // Animation : petit recul, élan, puis la roue ralentit et le repère claque à chaque case
+  function whAnimate(seg, done){
+    var f = 0.2 + Math.random() * 0.6;                 // arrêt au hasard dans la case (jamais sur une limite)
+    var target = (seg + f) * WH_STEP;
+    var start = whMod(whAngle, 360), base = start - 14;
+    var spins = reducedMotion ? 1 : 6 + randInt(2);
+    var end = base + spins * 360 + whMod(-target - base, 360);
+    var WIND = reducedMotion ? 0 : 420, DUR = reducedMotion ? 1500 : 6400 + randInt(600);
+    var t0 = performance.now(), last = whIdx(start), ptr = $('whPointer');
+    whSet(start);
+    function frame(now){
+      var e = now - t0, a;
+      if (e < WIND){ var k0 = e / WIND; a = start - 14 * (0.5 - 0.5 * Math.cos(Math.PI * k0)); }
+      else { var k = Math.min(1, (e - WIND) / DUR); a = base + (end - base) * (1 - Math.pow(1 - k, 4)); }
+      whSet(a);
+      var idx = whIdx(a);
+      if (idx !== last){ last = idx; ptr.classList.remove('tick'); void ptr.offsetWidth; ptr.classList.add('tick'); }
+      if (e < WIND + DUR) whRaf = requestAnimationFrame(frame);
+      else { whSet(end); done(); }
+    }
+    whRaf = requestAnimationFrame(frame);
+  }
+
+  async function whSpin(){
+    if (whState !== 'idle' || !whCanSpin()) return;
+    var u = user, day = whDay(Date.now()), out;
+    try { out = await whOutcome(u.uid, day); }
+    catch(e) { $('whSub').textContent = 'Ton navigateur ne permet pas de tourner la roue (page non sécurisée ?).'; return; }
+    if (user !== u || whState !== 'idle') return;
+    whState = 'spinning';
+    $('wheelClose').disabled = true;
+    var hub = $('whSpin'); hub.disabled = true; hub.classList.remove('ready'); hub.textContent = '';
+    $('whResult').hidden = true;
+    $('whBurst').replaceChildren();
+    $('whBox').classList.remove('done');
+    $('whBox').classList.add('spinning');
+    $('whTitle').textContent = 'Bonne chance…';
+    $('whSub').textContent = '';
+    // L'enregistrement part en même temps que l'animation ; le résultat ne s'affiche que s'il a réussi
+    var save = whSave(u, day, out);
+    save.catch(function(){});
+    var cand = [];
+    WH_SEGS.forEach(function(s, i){ if (s === out) cand.push(i); });
+    var seg = cand[randInt(cand.length)];
+    whAnimate(seg, async function(){
+      var res = null, err = null;
+      try { res = await save; } catch(e) { err = e; }
+      if (user !== u) return;
+      $('whBox').classList.remove('spinning');
+      $('wheelClose').disabled = false;
+      if (err){
+        whState = 'idle';
+        $('whTitle').textContent = 'Roue du jour';
+        if (err.code === 'deja-tourne'){
+          cosWDay = day;
+          whRender();
+          $('whSub').textContent = 'Tu as déjà tourné la roue aujourd\'hui (peut-être dans un autre onglet).';
+        } else {
+          whRender();
+          $('whSub').textContent = 'Le tour n\'a pas pu être enregistré' + (err.code ? ' (' + err.code + ')' : '') + '. Vérifie l\'heure de ton appareil et réessaie.';
+        }
+        cosLoad();
+        return;
+      }
+      whLanded(seg, out, day, res);
+    });
+  }
+
+  function whLanded(seg, out, day, res){
+    whState = 'done';
+    whLastRes = res;
+    var x = res.data;
+    cosExists = true; cosOwned = x.owned.slice(); cosPieces = x.pieces; cosWDay = day;
+    var segs = $('whWheel').querySelectorAll('.wh-seg');
+    for (var i = 0; i < segs.length; i++) segs[i].classList.toggle('win', i === seg);
+    $('whBox').classList.add('done');
+    // Étincelles (plus nombreuses pour un gros gain)
+    var burst = $('whBurst'), n = out === 0 ? 0 : out === 1 ? 26 : out === 3 ? 44 : 70;
+    var cols = out === 'L' ? ['#ffd166', '#fff3c4', '#ffb703', '#ffffff'] : ['#ffd166', '#ff5a64', '#7ae0ff', '#b28dff', '#ffffff'];
+    burst.replaceChildren();
+    for (var k = 0; k < n; k++){
+      var s = document.createElement('span'), ang = Math.random() * Math.PI * 2, dist = 90 + Math.random() * (out === 'L' ? 280 : 190);
+      s.className = 'spark';
+      s.style.setProperty('--dx', Math.round(Math.cos(ang) * dist) + 'px');
+      s.style.setProperty('--dy', Math.round(Math.sin(ang) * dist) + 'px');
+      s.style.background = cols[k % cols.length];
+      s.style.animationDelay = (Math.random() * .15).toFixed(2) + 's';
+      burst.appendChild(s);
+    }
+    var won = $('whWon'), title, sub;
+    won.className = 'wh-won' + (out === 0 ? ' nothing' : out === 'L' ? ' loot' : '');
+    if (out === 0){ title = 'Pas de chance…'; won.textContent = 'Rien cette fois'; sub = 'Reviens demain pour un nouveau tour !'; }
+    else if (out === 1){ title = 'Bien joué !'; won.textContent = '+1 morceau de papier-peint'; sub = 'Tu as maintenant ' + cosPieces + ' morceau' + (cosPieces > 1 ? 'x' : '') + '.'; }
+    else if (out === 3){ title = 'Super !'; won.textContent = '+3 morceaux de papier-peint !'; sub = 'Tu as maintenant ' + cosPieces + ' morceaux.'; }
+    else if (res.gift !== null){ title = 'INCROYABLE !!!'; won.textContent = 'LOOTBOX GRATUITE !'; sub = '1 chance sur 1000 ! Ouvre-la pour découvrir ton nouveau papier-peint.'; }
+    else { title = 'INCROYABLE !!!'; won.textContent = 'LOOTBOX : +35 morceaux !'; sub = 'Ta collection est déjà complète : la lootbox est convertie en 35 morceaux.'; }
+    $('whTitle').textContent = title;
+    $('whSub').textContent = sub;
+    $('whGift').hidden = res.gift === null;
+    $('whCos').hidden = res.gift !== null;
+    $('whResult').hidden = false;
+    var hub = $('whSpin'); hub.disabled = true; hub.textContent = 'REVIENS\nDANS\n' + whLeft();
+    ($('whGift').hidden ? $('whOk') : $('whGift')).focus();
+    cosUi();
+  }
+
+  $('wheelBtn').addEventListener('click', openWheel);
+  $('whSpin').addEventListener('click', whSpin);
+  $('wheelClose').addEventListener('click', closeWheel);
+  $('whOk').addEventListener('click', closeWheel);
+  $('whCos').addEventListener('click', function(){ closeWheel(); openCos('shop'); });
+  $('whGift').addEventListener('click', function(){
+    var id = whLastRes && whLastRes.gift;
+    closeWheel();
+    if (Number.isInteger(id)) openLoot(id);
+  });
+  $('wheelOverlay').addEventListener('click', function(e){ if (e.target === $('wheelOverlay')) closeWheel(); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && whIsOpen() && !lootIsOpen()) closeWheel(); });
+  setInterval(function(){ whDot(); if (whIsOpen()) whRender(); }, 1000); // minuit : la roue redevient disponible
 
   // ---------- Chat en direct ----------
   // Messages numérotés (seq) par le compteur chatState/main : seuls les messages hors des 50 derniers
